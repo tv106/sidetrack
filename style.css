@@ -526,6 +526,9 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
 .dial rect{fill:#fbf3e0;stroke:#1f3049;stroke-width:7}
 .dial path{stroke:#1f3049;stroke-width:5}
 .dial{transform-box:fill-box;transform-origin:center;touch-action:none;cursor:grab;transition:transform .3s cubic-bezier(.3,1.500,.5,1)}
+.mach{cursor:default}
+.mach .hit{fill:transparent;stroke:none;pointer-events:all}
+.out{cursor:pointer}
 .out,.out .up,.out .lo{transform-box:fill-box;transform-origin:center}
 .tray{display:grid;justify-items:center;gap:6px;min-height:86px;text-align:center}
 .tray .btn{min-height:50px;padding:7px 24px 10px;font-size:18px}

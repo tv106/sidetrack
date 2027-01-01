@@ -13,7 +13,7 @@ const I = {
   night: '<path d="M5 4h14l-7 8-7-8ZM12 12v7M8 20h8"/>', shop: '<path d="M5 8h14l1 12H4L5 8Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>', books: '<path d="M12 6c-2-1.6-5-2-8-1.5V18c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V4.500C17 4 14 4.400 12 6ZM12 6v13"/>',
   culture: '<path d="M3 5c6 1.500 12 1.500 18 0M5 10h14M7 6v14M17 6v14"/>', walk: '<path d="m3 19 6-11 4 7 2-3 6 7H3Z"/><circle cx="17" cy="6" r="2"/>', fun: '<path d="M12 3v18M4 8l16 8M20 8 4 16"/><circle cx="12" cy="12" r="9"/>',
   mode: '<path d="M8 4 3 7l2 4 2-1v10h10V10l2 1 2-4-5-3a4 4 0 0 1-8 0Z"/>', vintage: '<path d="M12 9V8a2.200 2.200 0 1 0-2.200-2.200M12 9l-9 7.200A1 1 0 0 0 3.600 18h16.800a1 1 0 0 0 .6-1.800L12 9Z"/>', jewel: '<path d="M7 5h10l4 5-9 10L3 10l4-5ZM3 10h18M9 10l3 10 3-10"/>',
-  records: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M6.500 12A5.500 5.500 0 0 1 12 6.500"/>', home: '<path d="m4 11 8-7 8 7v9H4v-9ZM10 20v-6h4v6"/>', pop: '<path d="m12 3 2.700 5.800 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.8L12 3Z"/>', mall: '<path d="M4 9h16l-1.500-5h-13L4 9ZM5 9v11h14V9M9 20v-6h6v6"/>',
+  records: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M6.500 12A5.500 5.500 0 0 1 12 6.500"/>', home: '<path d="m4 11 8-7 8 7v9H4v-9ZM10 20v-6h4v6"/>', pop: '<path d="m12 3 2.700 5.800 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.8L12 3Z"/>', geek: '<path d="M7 8h10a5 5 0 0 1 5 5v1a3.500 3.500 0 0 1-6.300 2H8.300A3.500 3.500 0 0 1 2 14v-1a5 5 0 0 1 5-5ZM8 10.500v4M6 12.500h4M15.500 11.500v.01M18 13.500v.01"/>', mall: '<path d="M4 9h16l-1.500-5h-13L4 9ZM5 9v11h14V9M9 20v-6h6v6"/>',
   heart: '<path d="M12 20S4 15 4 9a4.200 4.200 0 0 1 8-2 4.200 4.200 0 0 1 8 2c0 6-8 11-8 11Z"/>', pin: '<path d="M12 21s7-6.500 7-12A7 7 0 0 0 5 9c0 5.500 7 12 7 12Z"/><circle cx="12" cy="9" r="2.500"/>',
   carte: '<path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2V6ZM9 4v14M15 6v14"/>', lieux: '<path d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z"/>', itineraires: '<circle cx="6" cy="18" r="2.500"/><circle cx="18" cy="6" r="2.500"/><path d="M8.500 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.500"/>',
   agenda: '<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>',
@@ -22,7 +22,7 @@ const I = {
 const ic = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[k] || I[k.split('/')[0]]}</svg>`;
 /* « shop » regroupe des rayons ; chaque rayon est une categorie a part entiere dans la liste.
    « eat » et « cafe » restent d'un bloc dans la vue d'ensemble et se decoupent (p.r) quand on les choisit. */
-const SHOP = ['mode', 'vintage', 'jewel', 'records', 'books', 'home', 'pop', 'mall'], CATS = ['eat', 'cafe', 'night', 'shop', 'culture', 'walk', 'fun'], SUBS = { shop: SHOP, eat: ['wa', 'noodle', 'asia', 'euro', 'burger', 'falafel', 'green', 'bistro'].map(k => 'eat/' + k), cafe: ['coffee', 'sweet', 'bread', 'brunch', 'garden', 'art', 'local'].map(k => 'cafe/' + k) },
+const SHOP = ['mode', 'vintage', 'jewel', 'records', 'books', 'home', 'pop', 'geek', 'mall'], CATS = ['eat', 'cafe', 'night', 'shop', 'culture', 'walk', 'fun'], SUBS = { shop: SHOP, eat: ['wa', 'noodle', 'asia', 'euro', 'burger', 'falafel', 'green', 'bistro'].map(k => 'eat/' + k), cafe: ['coffee', 'sweet', 'bread', 'brunch', 'garden', 'art', 'local'].map(k => 'cafe/' + k) },
   topCat = c => CATS.find(k => k === c || SUBS[k]?.includes(c)) || '', FIRST = 6, STEP = 18, MARKS = ['top', 'ok', 'new', 'vege', 'gf', 'lgbt'], NAV = ['lieux', 'carte', 'itineraires', 'agenda', 'carnet', 'pratique'], VIEWS = [...NAV, 'favoris', 'gacha', 'defis'];
 
 /* ---------- dechiffrement ---------- */
@@ -477,13 +477,13 @@ const kick = () => { ga.b.forEach(o => { o.px = o.x + Math.random() * 10 - 5; o.
 /* la machine est un dessin (518 x 862) ; vitrine, enseigne, poignee et trappe se placent dessus */
 function machine() {
   const z = Z[ga.w.slice(2)], sign = z ? z.ja.split('・')[0] : ga.w ? (ga.w === 'me' ? t('gaMe') : t('areas')[ga.w]) : 'ガチャガチャ', wide = [...sign].reduce((s, c) => s + (c < '\u2e80' ? .56 : 1), 0);
-  return `<button class="mach" type="button" data-turn tabindex="-1" aria-hidden="true" ${ga.b.length ? '' : 'disabled'}><svg viewBox="0 0 518 862"><clipPath id="win"><rect x="66" y="172" width="386" height="352" rx="18"/></clipPath><clipPath id="c-up"><path d="M-22 -22H22V-1.500Q0 10.500 -22 -1.500Z"/></clipPath><clipPath id="c-lo"><path d="M-22 -2Q0 10 22 -2V22H-22Z"/></clipPath>
+  return `<button class="mach" type="button" data-mach tabindex="-1" aria-hidden="true" ${ga.b.length || ga.st === 'drop' ? '' : 'disabled'}><svg viewBox="0 0 518 862"><clipPath id="win"><rect x="66" y="172" width="386" height="352" rx="18"/></clipPath><clipPath id="c-up"><path d="M-22 -22H22V-1.500Q0 10.500 -22 -1.500Z"/></clipPath><clipPath id="c-lo"><path d="M-22 -2Q0 10 22 -2V22H-22Z"/></clipPath>
     <ellipse class="sh" cx="259" cy="856" rx="240" ry="12"/><image data-a="machine" width="518" height="862"/>
     <text x="259" y="${68 + Math.min(46, 330 / wide) * .36}" font-size="${Math.min(46, 330 / wide).toFixed(1)}">${esc(sign)}</text>
     <g clip-path="url(#win)"><g class="pile" transform="translate(-10.500 117) scale(1.790)">${ga.b.map(o => `<g>${capsule(o.p)}</g>`).join('')}</g><path class="glass" d="M66 372 266 172h70L66 442ZM300 524 452 372v64l-88 88Z"/></g>
-    <path class="turn" d="M100 600a80 80 0 0 1 52-32M152 568l-15-9M152 568l-12 13"/><g class="dial"><circle cx="163" cy="648" r="60"/><rect x="87" y="628" width="152" height="40" rx="20"/><path d="M116 639v18M210 639v18"/></g>
+    <path class="turn" d="M100 600a80 80 0 0 1 52-32M152 568l-15-9M152 568l-12 13"/><g class="dial"><circle class="hit" cx="163" cy="648" r="88"/><circle cx="163" cy="648" r="60"/><rect x="87" y="628" width="152" height="40" rx="20"/><path d="M116 639v18M210 639v18"/></g>
     <g class="yen"><rect x="302" y="552" width="140" height="42" rx="8"/><text x="372" y="582" font-size="26">1回 0円</text></g>
-    ${ga.p && ga.st === 'drop' ? `<g class="out"><g transform="translate(371 700) scale(2.500)">${capsule(ga.p)}</g></g>` : ''}</svg></button>`;
+    ${ga.p && ga.st === 'drop' ? `<g class="out"><circle class="hit" cx="371" cy="700" r="84"/><g transform="translate(371 700) scale(2.500)">${capsule(ga.p)}</g></g>` : ''}</svg></button>`;
 }
 function prize(p) {
   store.set('g-drawn', [...new Set([p.id, ...store.get('g-drawn', [])])].slice(0, 400)); /* pour le defi « main heureuse » */
@@ -707,7 +707,8 @@ document.addEventListener('click', e => {
   else if (d.stop) stop(d.stop);
   else if (d.item) openItem(d.item, b);
   else if (d.been) stampIt(d, b);
-  else if ('turn' in d) { if (!ga.skip) turn(); ga.skip = false; }
+  else if ('turn' in d) turn();
+  else if ('mach' in d) { const x = !ga.skip && e.target.closest('.dial,.out'); ga.skip = false; if (x) x.matches('.out') ? openCap() : turn(); } /* skip : la poignee vient d'etre tournee au doigt */
   else if ('open' in d) openCap();
   else if ('machine' in d) machineBack();
   else if (d.cpt) cpt(d.cpt, b);
