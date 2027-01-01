@@ -121,6 +121,13 @@ function showMore(b, c) {
   for (const k of ['cards', 'rows']) { const add = box.querySelector('.' + k), to = body.querySelector('.' + k); if (add) to ? to.append(...add.children) : k === 'cards' ? body.prepend(add) : body.append(add); }
   b.outerHTML = moreBtn(c); next?.focus({ preventScroll: true });
 }
+/* rangee des quartiers : elargit un peu les cartes pour que celle du bord soit coupee, ce qui invite a faire defiler */
+function peek() {
+  const r = $('#rail'), W = r.clientWidth; r.style.removeProperty('--ex'); if (r.scrollWidth <= W) return;
+  const c = getComputedStyle(r), ws = [...r.children].map(a => a.getBoundingClientRect().width), part = e => { let x = parseFloat(c.paddingLeft); for (const w of ws) { if (x + w + 2 * e > W) return (W - x) / (w + 2 * e); x += w + 2 * e + parseFloat(c.columnGap); } return 1; };
+  for (let e = 0; e <= 24; e += .5) { const v = part(e); if (v > .35 && v < .65) { r.style.setProperty('--ex', e + 'px'); return; } }
+}
+addEventListener('resize', peek); document.fonts?.ready.then(peek);
 /* bandeau : la photo du quartier choisi, sinon celle de l'accueil ; l'ancienne reste dessous le temps du fondu */
 async function hero() {
   const h = Z[S.zone]?.h || { f: G.hero }, box = $('#hero'); if (box.dataset.f === h.f) return; box.dataset.f = h.f;
@@ -135,7 +142,7 @@ function lieux() {
   const ps = P.filter(p => match(p)).sort((a, b) => !!been[a.id] - !!been[b.id] || a.k - b.k), near = new Set(P.filter(p => match(p, true)).map(p => p.z)), zs = G.zones.filter(z => near.has(z.id)), rx = $('#rail').scrollLeft;
   $('#hero-txt').innerHTML = `<h1>${esc(t('title'))}</h1><p>${esc(t('intro').replace('{n}', P.filter(p => !p.o.includes('new')).length).replace('{m}', P.filter(p => p.o.includes('new')).length).replace('{z}', G.zones.length))}</p><a class="btn" href="#gacha">${ic('gacha')}${t('gaGo')}</a>`;
   $('#rail').innerHTML = zs.map(z => `<a href="#${S.zone === z.id ? 'lieux' : 'z-' + z.id}" ${S.zone === z.id ? 'aria-current="true"' : ''} style="--line:${z.color}"><b lang="ja">${esc(z.ja.split('・')[0])}</b><span>${esc(z.name)}</span><i></i></a>`).join('') || '<a class="void" aria-hidden="true"><b>&nbsp;</b><span>&nbsp;</span><i></i></a>'; /* rangee vide : garde sa hauteur */
-  $('#rail').scrollLeft = rx;
+  peek(); $('#rail').scrollLeft = rx;
   const on = topCat(S.cat), themes = CATS.flatMap(c => c === 'shop' || c === on ? [...SUBS[c] || [], c] : c);
   LIST = {}; themes.forEach(c => { const l = ps.filter(p => (themes.includes(p.r) ? p.r : p.c) === c); if (l.length) LIST[c] = l; });
   /* recherche : une seule liste (noms d'abord, puis mots qui commencent pareil, puis le reste) et un raccourci vers le quartier cherche */
@@ -305,15 +312,24 @@ function network() {
   const rail = (l, k) => l.map(([a, b]) => { const [x, y] = at(a), [u, v] = at(b); return `<path class="${k}" d="M${x} ${y}L${u} ${v}"/>`; }).join(''), lit = l => c[l[0]].n && c[l[1]].n;
   return `<section class="net" id="net"><div class="plan" style="aspect-ratio:${w}/${h}"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(t('netMap'))}">${water.map(d => `<path class="sea" d="${d}"/>`).join('')}${deco.map(([a, x, y, s]) => `<image data-a="${a}" x="${x - s / 2}" y="${y - s}" width="${s}" height="${2 * s}"/>`).join('')}
     ${rail(links, 'way0')}${rail(links, 'way1')}${rail(links.filter(lit), 'way2')}${G.zones.map(z => { const [x, y] = at(z.id); return `<g transform="translate(${x} ${y})"${S.hot === z.id && !dlg.open ? ' class="hot"' : ''}>${station(z, c[z.id])}<text class="nm${c[z.id].n ? '' : ' no'}${G.net.sea.includes(z.id) ? ' sea' : ''}" y="${c[z.id].n ? 29 : 22}">${esc(short[z.id] || zname(z))}</text></g>`; }).join('')}</svg>
-    ${G.zones.map(z => `<button class="stop" type="button" data-stop="${z.id}" aria-pressed="${S.at === z.id}" style="${css(pct(at(z.id)))}" aria-label="${esc(zname(z) + ' : ' + fill('cellN', c[z.id]))}"></button>`).join('')}<span class="pawn ${side(S.at)}" style="${css(pct(at(S.at)))}">${art('tama-salut')}</span></div><div class="stn" role="status">${stnBox(Z[S.at])}</div></section>`;
+    ${G.zones.map(z => `<button class="stop" type="button" data-stop="${z.id}" aria-pressed="${S.at === z.id}" style="${css(pct(at(z.id)))}" aria-label="${esc(zname(z) + ' : ' + fill('cellN', c[z.id]))}"></button>`).join('')}<span class="pawn ${side(S.at)}" style="${css(pct(at(S.at)))}">${art('tama-salut', 'sit')}${art('tama-joie', 'run')}</span></div><div class="stn" role="status">${stnBox(Z[S.at])}</div></section>`;
 }
-/* Tama suit les voies d'une gare a l'autre */
+/* Tama court sur les voies d'une gare a l'autre, par petits bonds, tourne du cote ou il va ; touche en route, il repart de la gare suivante */
+let course = null;
 function ride(from, to) {
-  const me = $('.pawn'), by = {}, prev = { [from]: null }, q = [from]; if (!me) return; G.net.links.forEach(([a, b]) => { (by[a] ??= []).push(b); (by[b] ??= []).push(a); });
-  while (q.length && !(to in prev)) { const a = q.shift(); for (const b of by[a] || []) if (!(b in prev)) { prev[b] = a; q.push(b); } }
-  const pts = []; for (let a = to; a; a = prev[a]) pts.unshift(at(a)); Object.assign(me.style, pct(at(to))); me.className = 'pawn ' + side(to); if (calm() || pts.length < 2) return;
+  const me = $('.pawn'), by = {}; if (!me) return; G.net.links.forEach(([a, b]) => { (by[a] ??= []).push(b); (by[b] ??= []).push(a); });
+  let now = null; if (course?.me === me && course.a.playState === 'running') { const d = course.a.effect.getComputedTiming().progress * course.len.at(-1), i = Math.max(1, course.len.findIndex(l => l >= d)), [p, q] = [course.pts[i - 1], course.pts[i]], f = (d - course.len[i - 1]) / (course.len[i] - course.len[i - 1] || 1); now = [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]; from = course.ids[i]; }
+  const prev = { [from]: null }, q = [from]; while (q.length && !(to in prev)) { const a = q.shift(); for (const b of by[a] || []) if (!(b in prev)) { prev[b] = a; q.push(b); } }
+  const ids = []; for (let a = to; a; a = prev[a]) ids.unshift(a); const pts = ids.map(at), old = getComputedStyle(me).transform; if (now) { pts.unshift(now); ids.unshift(from); }
+  course?.all.forEach(a => a.cancel()); course = null; Object.assign(me.style, pct(at(to))); me.className = 'pawn ' + side(to); if (calm() || pts.length < 2) return;
   const len = [0]; for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-  me.getAnimations().forEach(a => a.cancel()); me.animate(pts.map((p, i) => ({ ...pct(p), offset: len[i] / len.at(-1) })), { duration: Math.min(1500, 260 + len.at(-1) * 3.2), easing: 'ease-in-out' });
+  const L = len.at(-1) || 1, ms = Math.min(2400, 420 + L * 5), n = Math.max(1, Math.round(ms / 300)), run = me.querySelector('.run'), o = { duration: ms, easing: 'cubic-bezier(.4,.15,.65,.9)' }, end = getComputedStyle(me).transform, mid = 'translate(-50%,-90%)'; let x = 1;
+  const face = pts.map((p, i) => { const d = (pts[i + 1]?.[0] ?? p[0]) - p[0]; if (Math.abs(d) > 1) x = Math.sign(d); return { scale: x + ' 1', offset: len[i] / L, easing: 'steps(1,end)' }; });
+  me.classList.add('go');
+  const a = me.animate(pts.map((p, i) => ({ ...pct(p), offset: len[i] / L })), o);
+  course = { me, a, pts, ids, len, all: [a, me.animate([{ transform: now ? mid : old }, { transform: mid, offset: .12 }, { transform: mid, offset: .88 }, { transform: end }], { duration: ms }), run.animate(face, o),
+    run.animate([{ transform: 'scale(1.07,.92)' }, { transform: 'translateY(-20%) rotate(-5deg)', offset: .45 }, { transform: 'translateY(-17%) rotate(4deg)', offset: .6 }, { transform: 'scale(1.07,.92)' }], { duration: ms / n, iterations: n, easing: 'ease-in-out' })] };
+  a.onfinish = () => { me.classList.remove('go'); me.classList.add('ok'); course = null; };
 }
 function stop(id) {
   if (S.at === id) return; const from = S.at; S.at = id;
