@@ -789,6 +789,11 @@ const quiet = f => { ac.mute = true; try { f(); } finally { ac.mute = false; } }
 /* deux versions d'une meme visite : la plus complete */
 const mix = (o, v) => { const m = { ...o, d: [o.d, v.d].filter(Boolean).sort()[0] || '', r: o.r || v.r, n: o.n || v.n, ...((o.g || v.g) && { g: 1 }), ...((o.k || v.k) && { k: Math.max(o.k || 1, v.k || 1) }) }; return m; };
 
+/* la cle du guide a change : la ranger dans le compte, mais seulement si cette page a bien le guide publie (une vieille page remettrait l'ancienne) */
+async function rekey() {
+  const cle = await idb('readonly', s => s.get('ck')); if (!cle) return;
+  try { if ((await (await fetch('meta.json', { cache: 'no-store' })).json()).v === head.v) await call('paquet', { code: G.api, ...await wrap(cle) }); } catch (e) { if (e.message === 'session') throw e; }
+}
 /* ---- enregistrement : un aller-retour envoie les changements d'ici et rapporte ceux des autres appareils ---- */
 async function sync(closing) {
   if (!signed() || !store.get('g-compte', null)) return; /* donnees du navigateur effacees page ouverte : ne pas envoyer ce vide */
@@ -805,7 +810,7 @@ async function sync(closing) {
     const now = track(); /* ce qui a change pendant l'envoi prend une date plus recente et partira au suivant */
     quiet(() => { for (const { k, v, t } of r.changements) { const s = plain(k, v); ac.base[k] = [s, t]; if (s === (now[k] ?? 'null')) delete ac.late[k]; else if (!(ac.late[k] > t)) { put(k, v); delete ac.late[k]; n++; } } if (n) saveAll(); });
     Object.assign(ac.me, { rev: r.rev, at: Date.now(), chef: r.chef || 0 }); ac.off = false; ac.last = Date.now(); keepAc(); if (n) redraw(was !== lang);
-    if (r.gid !== await gid()) { const cle = await idb('readonly', s => s.get('ck')); if (cle) await call('paquet', await wrap(cle)); } /* la cle du guide a change */
+    if (r.gid !== await gid()) await rekey();
   } catch (e) { ac.off = true; if (e.message === 'prudence') { const l = sent.filter(x => x.v === null && ac.base[x.k] && ac.base[x.k][0] !== 'null').map(x => x.k); l.forEach(k => delete ac.late[k]); restore(l); keepAc(); } else if (e.message === 'session') { ac.me.jeton = ''; keepAc(); toast(t('cpE_session')); if (S.view === 'carnet') redraw(); } }
   ac.busy = false; status(); if (ac.me?.chef) loadIdeas(); if (ac.again) { ac.again = false; later(200); } else if (ac.off && signed()) later(30000);
 }
@@ -902,7 +907,7 @@ cp.addEventListener('submit', async e => {
       let old = 0; try { old = await join(r.nom, r.jeton); } catch { ac.off = true; later(5000); } /* le compte existe : la suite partira au retour du reseau */
       if (old) openCpt('old'); else cp.close(); toast(made ? t('cpDone') : fill('cpBack', { n: r.nom }));
     } else if (mode === 'mdp') {
-      const [a, n] = [await forge(ac.me.nom, o.vieux || ''), await forge(ac.me.nom, mdp)]; await call('motdepasse', { ancienne: a.preuve, preuve: n.preuve, ...await wrap(n.cle) }); await idb('readwrite', s => s.put(n.cle, 'ck')); cp.close(); toast(t('cpPwDone'));
+      const [a, n] = [await forge(ac.me.nom, o.vieux || ''), await forge(ac.me.nom, mdp)]; await call('motdepasse', { code: G.api, ancienne: a.preuve, preuve: n.preuve, ...await wrap(n.cle) }); await idb('readwrite', s => s.put(n.cle, 'ck')); cp.close(); toast(t('cpPwDone'));
     } else { await call('supprimer', { preuve: (await forge(ac.me.nom, mdp)).preuve }); await leave(); return; }
   } catch (x) { err.textContent = t('cpE_' + x.message) || t('cpE_panne'); if (must() && /^(net|panne)$/.test(x.message) && !f.querySelector('[data-cpt=later]')) b.insertAdjacentHTML('afterend', `<button class="txt" type="button" data-cpt="later">${t('cpLater')}</button>`); }
   b.disabled = false; b.textContent = lbl;
