@@ -121,7 +121,17 @@ function showMore(b, c) {
   for (const k of ['cards', 'rows']) { const add = box.querySelector('.' + k), to = body.querySelector('.' + k); if (add) to ? to.append(...add.children) : k === 'cards' ? body.prepend(add) : body.append(add); }
   b.outerHTML = moreBtn(c); next?.focus({ preventScroll: true });
 }
+/* bandeau : la photo du quartier choisi, sinon celle de l'accueil ; l'ancienne reste dessous le temps du fondu */
+async function hero() {
+  const h = Z[S.zone]?.h || { f: G.hero }, box = $('#hero'); if (box.dataset.f === h.f) return; box.dataset.f = h.f;
+  const i = new Image(); i.alt = ''; i.style.objectPosition = h.pos || '';
+  try { const u = await photo(h.f); await new Promise((ok, ko) => { i.onload = ok; i.onerror = ko; i.src = u; }); } catch { if (box.dataset.f === h.f) delete box.dataset.f; return; }
+  if (box.dataset.f !== h.f) return; /* un autre quartier a ete choisi entre-temps */
+  const old = [...box.querySelectorAll('img')]; $('#hero-txt').before(i);
+  Promise.all(i.getAnimations().filter(a => a.animationName === 'fade').map(a => a.finished)).then(() => old.forEach(o => o.remove()), () => {}); /* sans animation : tout de suite */
+}
 function lieux() {
+  hero();
   const ps = P.filter(p => match(p)).sort((a, b) => !!been[a.id] - !!been[b.id] || a.k - b.k), near = new Set(P.filter(p => match(p, true)).map(p => p.z)), zs = G.zones.filter(z => near.has(z.id)), rx = $('#rail').scrollLeft;
   $('#hero-txt').innerHTML = `<h1>${esc(t('title'))}</h1><p>${esc(t('intro').replace('{n}', P.filter(p => !p.o.includes('new')).length).replace('{m}', P.filter(p => p.o.includes('new')).length).replace('{z}', G.zones.length))}</p><a class="btn" href="#gacha">${ic('gacha')}${t('gaGo')}</a>`;
   $('#rail').innerHTML = zs.map(z => `<a href="#${S.zone === z.id ? 'lieux' : 'z-' + z.id}" ${S.zone === z.id ? 'aria-current="true"' : ''} style="--line:${z.color}"><b lang="ja">${esc(z.ja.split('・')[0])}</b><span>${esc(z.name)}</span><i></i></a>`).join('') || '<a class="void" aria-hidden="true"><b>&nbsp;</b><span>&nbsp;</span><i></i></a>'; /* rangee vide : garde sa hauteur */
@@ -232,7 +242,7 @@ function tips() {
   const li = f => P.filter(f).map(p => `<li><a href="#l-${p.id}">${esc(nm(p))}<small>${esc(Z[p.z].name)}</small></a></li>`).join('');
   const has = k => p => p.o.includes(k), sec = (h, f) => `<div><h3>${t(h)}</h3><ul>${li(f)}</ul></div>`;
   $('#v-pratique').innerHTML = `<h2>${t('pratique')}</h2><p>${t('pIntro')} ${t('checked')}</p><div class="two">${sec('pMust', has('book'))}${sec('pShould', has('book?'))}${sec('pNight', p => p.o.includes('night') && p.o.includes('top'))}${sec('pWeather', has('weather'))}</div>
-    <details><summary>${t('pCredits')}</summary><ul>${P.filter(p => p.ph?.src).map(p => `<li>${esc(nm(p))} : ${credit(p.ph)}</li>`).join('')}</ul><p>${t('pSites')}</p></details>`;
+    <details><summary>${t('pCredits')}</summary><ul>${G.zones.filter(z => z.h).map(z => `<li>${esc(z.name)} : ${credit(z.h)}</li>`).join('')}${P.filter(p => p.ph?.src).map(p => `<li>${esc(nm(p))} : ${credit(p.ph)}</li>`).join('')}</ul><p>${t('pSites')}</p></details>`;
 }
 const credit = h => `<a href="${esc(h.src)}" target="_blank" rel="noopener">${esc(h.by)}</a>, ${h.lu ? `<a href="${esc(h.lu)}" target="_blank" rel="noopener">${esc(h.lic)}</a>` : esc(h.lic)}, Wikimedia Commons`;
 
@@ -643,7 +653,7 @@ function route() {
   let h = decodeURIComponent(location.hash.slice(1));
   if (h.startsWith('l-')) { if (first) view('lieux'); openPlace(h.slice(2)); return; }
   if (dlg.open) dlg.close(); inApp = false;
-  if (h.startsWith('z-') && Z[h.slice(2)]) { const far = S.view !== 'lieux' || first, z = h.slice(2); if (S.zone !== z) { S.zone = z; S.area = ''; S.more = {}; if (!far) { chrome(); lieux(); } } if (far) view('lieux'); if (!back) document.getElementById(h)?.scrollIntoView(far ? { behavior: 'instant' } : undefined); back = false; return; }
+  if (h.startsWith('z-') && Z[h.slice(2)]) { const far = S.view !== 'lieux' || first, z = h.slice(2), stay = !far && $('#hero').getBoundingClientRect().bottom - $('#top').offsetHeight > 120; /* bandeau a l'ecran : on reste la pour voir sa photo changer */ if (S.zone !== z) { S.zone = z; S.area = ''; S.more = {}; if (!far) { chrome(); lieux(); } } if (far) view('lieux'); if (!back && !stay) document.getElementById(h)?.scrollIntoView(far ? { behavior: 'instant' } : undefined); back = false; return; }
   if (h.startsWith('fav=')) { S.shared = new Set(h.slice(4).split(',')); view('favoris'); return; }
   if (h === 'carnet=ok') { S.gotb = tested(); view('carnet'); return; }
   if (h.startsWith('it=')) { S.got = readTrip(h); if (!S.got) toast(t('tripBad')); view('itineraires'); return; }
@@ -958,7 +968,6 @@ function start() {
   P.forEach(p => { const n = p.o.includes('new'), r = has1(p) ? (p.o.includes('top') ? 0 : n ? 2 : 1) : n ? 4 : 3, k = [p.c, r, p.z].join(); turn[k] = (turn[k] ?? -1) + 1; p.k = r * 1e6 + turn[k] * 100 + zi[p.z]; });
   mine.forEach(r => { r.stops = r.stops.filter(i => Z.by[i]?.p); }); /* un lieu a pu quitter le guide */
   document.body.classList.remove('locked'); $('#app').hidden = false;
-  if (G.hero) { const i = $('#hero-img'); i.dataset.f = G.hero; show(i); }
   route(); startCpt();
 }
 }
