@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sidetrack</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='104' fill='%23fff'/%3E%3Cg fill='none' stroke-width='62'%3E%3Cpath d='M100 408H512' stroke='%23ccd0d5'/%3E%3Cpath d='M0 408H112L366 154H512' stroke='%2380c241'/%3E%3C/g%3E%3Ccircle cx='172' cy='348' r='46' fill='%23ff9a1f' stroke='%23131416' stroke-width='22'/%3E%3Ccircle cx='269' cy='251' r='46' fill='%23f0245a' stroke='%23131416' stroke-width='22'/%3E%3Ccircle cx='366' cy='154' r='46' fill='%232aa9e0' stroke='%23131416' stroke-width='22'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Sidetrack">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600&text=%C4%81%C4%93%C4%AB%C5%8D%C5%AB%C4%80%C4%92%C4%AA%C5%8C%C5%AA%C7%90&display=swap">
+<link rel="stylesheet" href="style.css?v=12c18604">
+</head>
+<body class="locked">
+
+<main id="lock">
+  <div class="sign big" style="--line:#80c241">
+  <p class="sign-ja" lang="ja">寄り道</p>
+  <h1>Sidetrack</h1>
+  <p class="sign-sub">Guide privé <span lang="en">/ Private guide</span></p>
+  <svg class="side" viewBox="0 0 360 84" aria-hidden="true"><path d="M70 66H360" stroke="#d3d7db"/><path d="M0 66H84L128 22H360" stroke="#80c241"/><circle cx="160" cy="22" r="11" fill="#ff9a1f" stroke="#111214" stroke-width="6"/><circle cx="226" cy="22" r="11" fill="#f0245a" stroke="#111214" stroke-width="6"/><circle cx="292" cy="22" r="11" fill="#2aa9e0" stroke="#111214" stroke-width="6"/></svg>
+  <div id="lock-tabs" role="group" hidden><button type="button" data-m="in">J’ai un compte<small lang="en">I have an account</small></button><button type="button" data-m="pw">J’ai une invitation<small lang="en">I have an invitation</small></button></div>
+  <form id="lock-form">
+    <label for="lien">Lien d’invitation <span lang="en">/ Invitation link</span></label>
+    <div class="pw-row">
+      <input id="lien" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+      <button id="pw-go" type="submit">Ouvrir</button>
+    </div>
+    <p class="lock-how">Ouvrez le lien reçu, ou collez-le ici. <span lang="en">Open the link you received, or paste it here.</span></p>
+    <p id="lock-msg" role="status"></p>
+  </form>
+  <form id="in-form" hidden>
+    <label for="in-nom">Prénom <span lang="en">/ First name</span></label>
+    <div class="pw-row"><input id="in-nom" name="username" type="text" autocomplete="username" autocapitalize="words" spellcheck="false" maxlength="24" required></div>
+    <label for="in-pw">Mot de passe personnel <span lang="en">/ Personal password</span></label>
+    <div class="pw-row">
+      <input id="in-pw" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required>
+      <button id="in-go" type="submit">Ouvrir</button>
+    </div>
+    <p class="lock-how">Mot de passe oublié ? Écrivez à la personne qui vous a invité. <span lang="en">Forgot it? Write to the person who invited you.</span></p>
+    <p id="in-msg" role="status"></p>
+  </form>
+  </div>
+</main>
+
+<div id="app" hidden>
+  <header id="top">
+    <a id="brand" href="#lieux"></a>
+    <nav id="nav" aria-label="Sections"></nav>
+    <a id="tips" href="#pratique"></a>
+    <div id="lang" role="group" aria-label="Langue / Language">
+      <button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button>
+    </div>
+  </header>
+
+  <section id="v-lieux" class="view">
+    <div id="hero"><img id="hero-img" alt=""><div id="hero-txt"></div></div>
+    <div id="rail" aria-label="Quartiers"></div>
+    <div id="list"></div>
+  </section>
+
+  <section id="v-carte" class="view" hidden>
+    <div id="map"></div>
+    <p id="map-msg" role="status"></p>
+    <div id="trip-bar" hidden></div>
+  </section>
+
+  <section id="v-itineraires" class="view pad" hidden></section>
+  <section id="v-agenda" class="view pad" hidden></section>
+  <section id="v-carnet" class="view pad" hidden></section>
+  <section id="v-gacha" class="view pad" hidden></section>
+  <section id="v-defis" class="view pad" hidden></section>
+  <section id="v-favoris" class="view pad" hidden></section>
+  <section id="v-pratique" class="view pad" hidden></section>
+
+  <button id="up" type="button"></button>
+
+  <div id="filters">
+    <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg><input id="q" type="search" autocomplete="off"></div>
+    <select id="area" data-area></select>
+    <div id="chips"></div>
+    <div id="subs" hidden></div>
+  </div>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlg-title"></dialog>
+<dialog id="fly" aria-labelledby="fly-title"></dialog>
+<dialog id="cpt" aria-labelledby="cp-h"></dialog>
+<div id="toast" role="status" popover="manual"></div>
+
+<script src="app.js?v=12c18604"></script>
+</body>
+</html>
