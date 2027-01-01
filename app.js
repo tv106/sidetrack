@@ -99,7 +99,7 @@ const group = ps => { const a = ps.filter(has1), b = ps.filter(p => !has1(p)); r
 /* ---------- vues ---------- */
 function chrome() {
   document.documentElement.lang = lang; document.title = t('title'); $('#brand').textContent = t('title');
-  $('#nav').innerHTML = NAV.map(v => `<a href="#${v === 'lieux' && S.zone && S.view !== v ? 'z-' + S.zone : v}" ${(NAV.includes(S.view) ? S.view : 'carnet') === v ? 'aria-current="page"' : ''}>${ic(v)}${v === 'carnet' ? dot((S.view !== 'defis' ? unseen() : 0) + ac.recu.length) : ''}<span>${t(v)}</span></a>`).join('');
+  $('#nav').innerHTML = NAV.map(v => `<a href="#${v === 'lieux' && (S.zone || S.left) && S.view !== v ? 'z-' + (S.zone || S.left) : v}" ${(NAV.includes(S.view) ? S.view : 'carnet') === v ? 'aria-current="page"' : ''}>${ic(v)}${v === 'carnet' ? dot((S.view !== 'defis' ? unseen() : 0) + ac.recu.length) : ''}<span>${t(v)}</span></a>`).join('');
   const at = NAV.indexOf(NAV.includes(S.view) ? S.view : 'carnet'); $('#nav').dataset.i = at; $('#nav').style.setProperty('--i', at); /* repere qui glisse d'un onglet a l'autre */
   $('#up').innerHTML = ic('up'); $('#up').setAttribute('aria-label', lang === 'fr' ? 'Haut de page' : 'Back to top'); $('#up').title = $('#up').getAttribute('aria-label');
   $('#tips').innerHTML = ic('pratique'); $('#tips').setAttribute('aria-label', t('pratique'));
@@ -633,7 +633,8 @@ async function drawMap(fit) {
   $('#trip-bar').hidden = !r; if (r) $('#trip-bar').innerHTML = `<b>${esc(tname(r))}</b><button class="btn" type="button" data-endtrip>${t('all')}</button>`;
   $('#map-msg').textContent = f.ps.length ? '' : t('none');
   if (fit && f.ps.length) { const b = new maplibregl.LngLatBounds(), all = !r && !S.area && !S.zone && !S.cat && !S.q && !S.quest && !S.marks.size;
-    f.ps.filter(p => !all || Z[p.z].area === 'a').forEach(p => b.extend([p.p[1], p.p[0]])); map.fitBounds(b, { padding: { top: 80, bottom: 50, left: 50, right: 50 }, maxZoom: 15, animate: false }); }
+    const l = all ? f.ps.filter(p => Z[p.z].area === 'a') : f.ps, mid = i => l.map(p => p.p[i]).sort((x, y) => x - y)[l.length >> 1], la = mid(0), lo = mid(1);
+    l.filter(p => !all || (Math.abs(p.p[0] - la) < .15 && Math.abs(p.p[1] - lo) < .2)).forEach(p => b.extend([p.p[1], p.p[0]])); /* vue d'ensemble : un lieu isole au loin ne decale pas le cadre */ map.fitBounds(b, { padding: { top: 80, bottom: 50, left: 50, right: 50 }, maxZoom: 15, animate: false }); }
 }
 
 /* ---------- navigation ---------- */
@@ -641,7 +642,7 @@ const jump = y => scrollTo({ top: y, behavior: 'instant' });
 const go = h => { location.hash = h; };
 let focusPlace = null, first = true;
 function view(v) {
-  const change = S.view !== v || first; S.view = v; first = false;
+  const change = S.view !== v || first; S.view = v; first = false; if (v === 'lieux') S.left = '';
   VIEWS.forEach(x => $('#v-' + x).hidden = x !== v);
   $('#filters').hidden = !['lieux', 'carte'].includes(v);
   $('#v-' + v).before($('#filters')); if (v === 'lieux') $('#list').before($('#filters'));
@@ -653,7 +654,7 @@ function route() {
   let h = decodeURIComponent(location.hash.slice(1));
   if (h.startsWith('l-')) { if (first) view('lieux'); openPlace(h.slice(2)); return; }
   if (dlg.open) dlg.close(); inApp = false;
-  if (h.startsWith('z-') && Z[h.slice(2)]) { const far = S.view !== 'lieux' || first, z = h.slice(2), stay = !far && $('#hero').getBoundingClientRect().bottom - $('#top').offsetHeight > 120; /* bandeau a l'ecran : on reste la pour voir sa photo changer */ if (S.zone !== z) { S.zone = z; S.area = ''; S.more = {}; if (!far) { chrome(); lieux(); } } if (far) view('lieux'); if (!back && !stay) document.getElementById(h)?.scrollIntoView(far ? { behavior: 'instant' } : undefined); back = false; return; }
+  if (h.startsWith('z-') && Z[h.slice(2)]) { const far = S.view !== 'lieux' || first, z = h.slice(2); if (S.zone !== z) { S.zone = z; S.area = ''; S.more = {}; if (!far) { chrome(); lieux(); } } if (far) view('lieux'); if (!back) document.getElementById(h)?.scrollIntoView(far ? { behavior: 'instant' } : undefined); back = false; return; }
   if (h.startsWith('fav=')) { S.shared = new Set(h.slice(4).split(',')); view('favoris'); return; }
   if (h === 'carnet=ok') { S.gotb = tested(); view('carnet'); return; }
   if (h.startsWith('it=')) { S.got = readTrip(h); if (!S.got) toast(t('tripBad')); view('itineraires'); return; }
@@ -720,9 +721,9 @@ document.addEventListener('click', e => {
   else if ('sharefav' in d) copy(location.href.split('#')[0] + '#fav=' + [...fav].join(','));
   else if ('addshared' in d) { S.shared.forEach(i => Z.by[i] && fav.add(i)); store.set('g-fav', [...fav]); S.shared = null; toast(t('sharedDone')); go('favoris'); }
 });
-document.addEventListener('change', e => { if (!('area' in e.target.dataset)) return; const v = e.target.value; S.zone = v.startsWith('z:') ? v.slice(2) : ''; S.area = S.zone ? '' : v; store.set('g-area', S.area);
+document.addEventListener('change', e => { if (!('area' in e.target.dataset)) return; const v = e.target.value; S.left = ''; S.zone = v.startsWith('z:') ? v.slice(2) : ''; S.area = S.zone ? '' : v; store.set('g-area', S.area);
   if (S.view === 'agenda') return agenda(); if (S.view === 'lieux') history.replaceState(null, '', '#' + (S.zone ? 'z-' + S.zone : 'lieux')); refresh(); });
-$('#nav').addEventListener('click', e => { if (e.target.closest('a[href="#carte"]')) S.trip = null; });
+$('#nav').addEventListener('click', e => { if (!e.target.closest('a[href="#carte"]')) return; S.trip = null; if (S.view !== 'carte' && S.zone) { S.left = S.zone; S.zone = ''; } }); /* la carte s'ouvre sur tous les quartiers ; l'onglet des lieux ramene a celui qu'on a quitte */
 $('#v-agenda').addEventListener('change', e => { if (!/^d-[ab]$/.test(e.target.id)) return; evs[e.target.id.slice(2)] = e.target.value; if (evs.a && evs.b && evs.b < evs.a) { if (e.target.id === 'd-a') evs.b = evs.a; else evs.a = evs.b; } store.set('g-dates', { a: evs.a, b: evs.b }); agenda(); });
 $('#v-itineraires').addEventListener('input', e => { const r = tripOf(e.target.dataset.name); if (r) { r.name = e.target.value.trim() || t('tripNew'); keep(); } });
 let qt; $('#q').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { const q = e.target.value.trim(); if (q === S.q) return; S.q = q; S.typed = true; refresh(); S.typed = false; if (q) dock('instant'); }, 160); });
