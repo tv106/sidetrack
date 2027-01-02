@@ -18,7 +18,7 @@ const I = {
   carte: '<path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2V6ZM9 4v14M15 6v14"/>', lieux: '<path d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z"/>', itineraires: '<circle cx="6" cy="18" r="2.500"/><circle cx="18" cy="6" r="2.500"/><path d="M8.500 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.500"/>',
   agenda: '<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>',
   carnet: '<path d="M9 4h6l-.5 6.500H17a3 3 0 0 1 3 3V16H4v-2.500a3 3 0 0 1 3-3h2.500L9 4ZM5 20h14"/>', gacha: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M7.500 8.500A6 6 0 0 1 10 6.500"/>',
-  pratique: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>', up: '<path d="M12 19V5M6 11l6-6 6 6"/>', x: '<path d="m6 6 12 12M18 6 6 18"/>', down: '<path d="M12 5v14M6 13l6 6 6-6"/>', plus: '<path d="M12 5v14M5 12h14"/>', edit: '<path d="m4 20 1.200-4.500L16 4.700a1.500 1.500 0 0 1 2.100 0l1.200 1.200a1.500 1.500 0 0 1 0 2.100L8.500 18.800 4 20ZM14 7l3 3"/>', copy: '<path d="M9 9h11v11H9zM5 15H4V4h11v1"/>', ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>' };
+  retour: '<path d="M4 12a8 8 0 0 1 14-5.300L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.300L4 15M4 20v-5h5"/>', pratique: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>', up: '<path d="M12 19V5M6 11l6-6 6 6"/>', x: '<path d="m6 6 12 12M18 6 6 18"/>', down: '<path d="M12 5v14M6 13l6 6 6-6"/>', plus: '<path d="M12 5v14M5 12h14"/>', edit: '<path d="m4 20 1.200-4.500L16 4.700a1.500 1.500 0 0 1 2.100 0l1.200 1.200a1.500 1.500 0 0 1 0 2.100L8.500 18.800 4 20ZM14 7l3 3"/>', copy: '<path d="M9 9h11v11H9zM5 15H4V4h11v1"/>', ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>' };
 const ic = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[k] || I[k.split('/')[0]]}</svg>`;
 /* « shop » regroupe des rayons ; chaque rayon est une categorie a part entiere dans la liste.
    « eat » et « cafe » restent d'un bloc dans la vue d'ensemble et se decoupent (p.r) quand on les choisit. */
@@ -274,7 +274,7 @@ function my(d) {
 function favs() {
   const sh = S.shared, ps = P.filter(p => (sh || fav).has(p.id));
   $('#v-favoris').innerHTML = seg('favoris') + `<h2>${t(sh ? 'shared' : 'favoris')}</h2>` + (ps.length ? `<p>${sh ? '' : t('favInfo')}</p><div class="acts" style="margin:18px 0 24px">${sh ? `<button class="btn main" type="button" data-addshared>${ic('heart')}${t('sharedAdd')}</button>` : `<button class="btn main" type="button" data-sharefav>${ic('copy')}${t('favShare')}</button>`}</div>${group(ps)}`
-    : `<div class="empty">${art('tama-dort', 'tama')}<p>${t('favEmpty')}</p><a class="btn" href="#lieux">${t('favSee')}</a></div>`);
+    : `<div class="empty"><p>${t('favEmpty')}</p><a class="btn" href="#lieux">${t('favSee')}</a></div>`);
   watch($('#v-favoris'));
 }
 function tips() {
@@ -299,7 +299,7 @@ const gauge = (n, m) => `<span class="gauge" aria-hidden="true"><i style="width:
 /* dans la fiche : valider la visite, donner un avis, ecrire une note */
 function beenBox(p, msg, won = '') {
   const v = been[p.id], z = Z[p.z], c = tally(z), { n, g } = c, o = { z: zname(z), ...c };
-  return won + `<div class="who">${v ? msg && !won ? art('tama-joie') : badge(z, c) : art('tama-salut')}</div><div class="say"><p role="status"><b>${esc(msg || (v ? fill(n === c.a ? 'stampGold' : n > g ? 'stampOver' : n === g ? 'stampDone' : 'stampOf', o) : t('stampAsk')))}</b> ${esc(!v ? fill('stampNow', o) : v.d ? fill('beenOn', { d: full(v.d) }) : '')}</p>` + (v ? '' : `<button class="btn main" type="button" data-been="add" data-p="${p.id}">${ic('carnet')}${t('been')}</button>`) + (v ? `<a class="txt" href="#carnet" data-see>${t('toBook')}</a>` : '') + '</div>'
+  return won + `<div class="who">${badge(z, c)}</div><div class="say"><p role="status"><b>${esc(msg || (v ? fill(n === c.a ? 'stampGold' : n > g ? 'stampOver' : n === g ? 'stampDone' : 'stampOf', o) : t('stampAsk')))}</b> ${esc(!v ? fill('stampNow', o) : v.d ? fill('beenOn', { d: full(v.d) }) : '')}</p>` + (v ? '' : `<button class="btn main" type="button" data-been="add" data-p="${p.id}">${ic('carnet')}${t('been')}</button>`) + (v ? `<a class="txt" href="#carnet" data-see>${t('toBook')}</a>` : '') + '</div>'
     + (v ? `<div class="rates" role="group" aria-label="${esc(t('beenRate'))}">${[3, 2, 1].map(k => `<button type="button" data-been="${k}" data-p="${p.id}" aria-pressed="${v.r === k}">${t('rate' + k)}</button>`).join('')}</div><div class="times" role="group" aria-label="${esc(t('times'))}"><span>${t('times')}</span><button type="button" data-been="less" data-p="${p.id}" aria-label="${esc(t('timesLess'))}" ${v.k ? '' : 'disabled'}>−</button><b role="status">${v.k || 1}</b><button type="button" data-been="more" data-p="${p.id}" aria-label="${esc(t('timesMore'))}">+</button></div><div class="note-row"><label>${t(signed() ? 'cpNote' : 'beenNote')}<textarea data-note="${p.id}" rows="2" maxlength="300">${esc(v.n)}</textarea></label><button class="txt" type="button" data-been="del" data-p="${p.id}">${t('beenDel')}</button>${pubBox(p, v)}</div>` : counts(p));
 }
 function stampIt(d, b) {
@@ -335,16 +335,15 @@ function refine() {
 let toList = false;
 function goTodo(q = '') { S.quest = q; S.trip = null; S.area = S.zone = S.cat = S.q = S.theme = ''; store.set('g-area', ''); $('#q').value = ''; S.marks = new Set(begun() ? ['todo'] : []); S.more = {}; toList = true; go('lieux'); }
 
-/* niveau (nombre de badges) et rang, annonces par Tama */
+/* niveau (nombre de badges) et rang */
 const lvl = () => Object.values(levels()).reduce((a, b) => a + b, 0);
-function hud(cat) {
+function hud(home) {
   const { ranks } = G.quests, n = lvl(), i = ranks.findLastIndex(r => n >= r.n), r = ranks[i], nx = ranks[i + 1];
-  return `<section class="hud${cat ? '' : ' solo'}">${cat ? art('tama-salut', 'tama') : ''}<div class="bub"><p class="lv"><span class="plate" lang="ja" style="background:${r.c}">${r.ja}</span><span><b>${t('lv')} ${n}</b>${esc(tx(r))}</span></p><span style="--line:${r.c}">${gauge(nx ? n - r.n : 1, nx ? nx.n - r.n : 1)}</span><p>${esc(cat && !begun() ? t('tamaHi') : nx ? plur('dfNext', nx.n - n, { r: tx(nx) }) : t('lvTop'))}</p></div></section>`;
+  return `<section class="hud"><div class="bub"><p class="lv"><span class="plate" lang="ja" style="background:${r.c}">${r.ja}</span><span><b>${t('lv')} ${n}</b>${esc(tx(r))}</span></p><span style="--line:${r.c}">${gauge(nx ? n - r.n : 1, nx ? nx.n - r.n : 1)}</span><p>${esc(home && !begun() ? t('lvHi') : nx ? plur('dfNext', nx.n - n, { r: tx(nx) }) : t('lvTop'))}</p></div></section>`;
 }
 
 /* ---------- plan du reseau : une gare par quartier (places, voies et mer dans data/reseau.json) ---------- */
 const at = id => { const [c, r] = G.net.nodes[id]; return [36 + c * 70.5, 40 + r * 66]; }, pct = ([x, y]) => ({ left: x / G.net.size[0] * 100 + '%', top: y / G.net.size[1] * 100 + '%' }), css = o => Object.entries(o).map(x => x.join(':')).join(';');
-const side = id => G.net.nodes[id][0] > 3 ? 'lf' : '';
 function stnBox(z) {
   const c = tally(z), txt = fill('net' + c.s, c);
   return `<div class="stn-in" style="--line:${z.color}">${badge(z, c)}<div><h3>${esc(z.name)} <span lang="ja">${esc(z.ja.split('・')[0])}</span></h3><p>${fill('cellN', c)}. ${esc(txt)}</p></div><a class="btn main" href="#z-${z.id}">${t('netGo')}</a>${gauge(c.n, c.s > 1 ? c.a : c.g)}</div>`;
@@ -353,25 +352,25 @@ function network() {
   const { size: [w, h], links, water, deco, short } = G.net, c = Object.fromEntries(G.zones.map(z => [z.id, tally(z)]));
   const rail = (l, k) => l.map(([a, b]) => { const [x, y] = at(a), [u, v] = at(b); return `<path class="${k}" d="M${x} ${y}L${u} ${v}"/>`; }).join(''), lit = l => c[l[0]].n && c[l[1]].n;
   return `<section class="net" id="net"><div class="plan" style="aspect-ratio:${w}/${h}"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(t('netMap'))}">${water.map(d => `<path class="sea" d="${d}"/>`).join('')}${deco.map(([a, x, y, s]) => `<image data-a="${a}" x="${x - s / 2}" y="${y - s}" width="${s}" height="${2 * s}"/>`).join('')}
-    ${rail(links, 'way0')}${rail(links, 'way1')}${rail(links.filter(lit), 'way2')}${G.zones.map(z => { const [x, y] = at(z.id); return `<g transform="translate(${x} ${y})"${S.hot === z.id && !dlg.open ? ' class="hot"' : ''}>${station(z, c[z.id])}<text class="nm${c[z.id].n ? '' : ' no'}${G.net.sea.includes(z.id) ? ' sea' : ''}" y="${c[z.id].n ? 29 : 22}">${esc(short[z.id] || zname(z))}</text></g>`; }).join('')}</svg>
-    ${G.zones.map(z => `<button class="stop" type="button" data-stop="${z.id}" aria-pressed="${S.at === z.id}" style="${css(pct(at(z.id)))}" aria-label="${esc(zname(z) + ' : ' + fill('cellN', c[z.id]))}"></button>`).join('')}<span class="pawn ${side(S.at)}" style="${css(pct(at(S.at)))}">${art('tama-salut', 'sit')}${art('tama-joie', 'run')}</span></div><div class="stn" role="status">${stnBox(Z[S.at])}</div></section>`;
+    ${rail(links, 'way0')}${rail(links, 'way1')}${rail(links.filter(lit), 'way2')}<path class="trail" pathLength="1"/>${G.zones.map(z => { const [x, y] = at(z.id); return `<g transform="translate(${x} ${y})" data-at="${z.id}" style="--line:${z.color}"${S.at === z.id ? ' class="at"' : ''}><circle class="halo" r="15"/>${station(z, c[z.id])}<text class="nm${c[z.id].n ? '' : ' no'}${G.net.sea.includes(z.id) ? ' sea' : ''}" y="${c[z.id].n ? 29 : 22}">${esc(short[z.id] || zname(z))}</text></g>`; }).join('')}<g class="me"><circle r="9"/><circle class="in" r="5"/></g></svg>
+    ${G.zones.map(z => `<button class="stop" type="button" data-stop="${z.id}" aria-pressed="${S.at === z.id}" style="${css(pct(at(z.id)))}" aria-label="${esc(zname(z) + ' : ' + fill('cellN', c[z.id]))}"></button>`).join('')}</div><div class="stn" role="status">${stnBox(Z[S.at])}</div></section>`;
 }
-/* Tama court sur les voies d'une gare a l'autre, par petits bonds, tourne du cote ou il va ; touche en route, il repart de la gare suivante */
+/* un point suit les voies d'une gare a l'autre et fait gonfler celles qu'il traverse ; a l'arrivee, la gare grandit et bat. Touche en route, il repart d'ou il est */
 let course = null;
+const light = (id, k = 'at') => document.querySelectorAll('.plan [data-at]').forEach(g => g.classList.toggle(k, g.dataset.at === id));
 function ride(from, to) {
-  const me = $('.pawn'), by = {}; if (!me) return; G.net.links.forEach(([a, b]) => { (by[a] ??= []).push(b); (by[b] ??= []).push(a); });
+  const me = $('.plan .me'), trail = $('.plan .trail'), by = {}; if (!me) return; G.net.links.forEach(([a, b]) => { (by[a] ??= []).push(b); (by[b] ??= []).push(a); });
   let now = null; if (course?.me === me && course.a.playState === 'running') { const d = course.a.effect.getComputedTiming().progress * course.len.at(-1), i = Math.max(1, course.len.findIndex(l => l >= d)), [p, q] = [course.pts[i - 1], course.pts[i]], f = (d - course.len[i - 1]) / (course.len[i] - course.len[i - 1] || 1); now = [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]; from = course.ids[i]; }
   const prev = { [from]: null }, q = [from]; while (q.length && !(to in prev)) { const a = q.shift(); for (const b of by[a] || []) if (!(b in prev)) { prev[b] = a; q.push(b); } }
-  const ids = []; for (let a = to; a; a = prev[a]) ids.unshift(a); const pts = ids.map(at), old = getComputedStyle(me).transform; if (now) { pts.unshift(now); ids.unshift(from); }
-  course?.all.forEach(a => a.cancel()); course = null; Object.assign(me.style, pct(at(to))); me.className = 'pawn ' + side(to); if (calm() || pts.length < 2) return;
+  const ids = []; for (let a = to; a; a = prev[a]) ids.unshift(a); const pts = ids.map(at); if (now) { pts.unshift(now); ids.unshift(from); }
+  course?.all.forEach(a => a.cancel()); course = null; light(''); light('', 'by'); if (calm() || pts.length < 2) { me.getBoundingClientRect(); return light(to); }
   const len = [0]; for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-  const L = len.at(-1) || 1, ms = Math.min(2400, 420 + L * 5), n = Math.max(1, Math.round(ms / 300)), run = me.querySelector('.run'), o = { duration: ms, easing: 'cubic-bezier(.4,.15,.65,.9)' }, end = getComputedStyle(me).transform, mid = 'translate(-50%,-90%)'; let x = 1;
-  const face = pts.map((p, i) => { const d = (pts[i + 1]?.[0] ?? p[0]) - p[0]; if (Math.abs(d) > 1) x = Math.sign(d); return { scale: x + ' 1', offset: len[i] / L, easing: 'steps(1,end)' }; });
-  me.classList.add('go');
-  const a = me.animate(pts.map((p, i) => ({ ...pct(p), offset: len[i] / L })), o);
-  course = { me, a, pts, ids, len, all: [a, me.animate([{ transform: now ? mid : old }, { transform: mid, offset: .12 }, { transform: mid, offset: .88 }, { transform: end }], { duration: ms }), run.animate(face, o),
-    run.animate([{ transform: 'scale(1.07,.92)' }, { transform: 'translateY(-20%) rotate(-5deg)', offset: .45 }, { transform: 'translateY(-17%) rotate(4deg)', offset: .6 }, { transform: 'scale(1.07,.92)' }], { duration: ms / n, iterations: n, easing: 'ease-in-out' })] };
-  a.onfinish = () => { me.classList.remove('go'); me.classList.add('ok'); course = null; };
+  const L = len.at(-1) || 1, o = { duration: Math.min(1900, 380 + L * 3.6), easing: 'cubic-bezier(.45,.05,.35,1)' };
+  [me, trail].forEach(x => x.style.setProperty('--line', Z[to].color)); trail.setAttribute('d', 'M' + pts.map(p => p.join(' ')).join('L'));
+  const a = me.animate(pts.map((p, i) => ({ transform: `translate(${p[0]}px,${p[1]}px)`, opacity: 1, offset: len[i] / L })), o);
+  course = { me, a, pts, ids, len, all: [a, trail.animate([{ strokeDashoffset: 1, opacity: 1 }, { strokeDashoffset: 0, opacity: 1 }], o)] };
+  const pass = () => { if (course?.a !== a) return; const d = a.effect.getComputedTiming().progress * L; light(ids.find((_, i) => i && i < ids.length - 1 && Math.abs(len[i] - d) < 16), 'by'); requestAnimationFrame(pass); }; pass();
+  a.onfinish = () => { if (course?.a !== a) return; course = null; if (!me.isConnected) return; light('', 'by'); light(to); trail.animate([{ strokeDashoffset: 0, opacity: 1 }, { strokeDashoffset: 0, opacity: 0 }], 600); };
 }
 function stop(id) {
   if (S.at === id) return; const from = S.at; S.at = id;
@@ -389,7 +388,7 @@ function carnet() {
     + `<div class="two keep">${invBox()}${ideaBox()}${online() ? cptBox() : ''}
       ${app ? '' : `<div><h3>${t('icoH')}</h3><p>${t(online() ? 'icoP2' : 'icoP')}</p><ul><li>${t('ico1')}</li><li>${t('ico2')}</li></ul></div>`}</div>`;
   watch($('#v-carnet')); hang($('#v-carnet'));
-  if (dlg.open) return; if (hot && from && from !== hot) ride(from, hot); S.hot = ''; S.score = [ids.length, on.length, ok.length];
+  if (dlg.open) return; if (hot) ride(from || hot, hot); S.hot = ''; S.score = [ids.length, on.length, ok.length];
   document.querySelectorAll('.score b').forEach((b, i) => count(b, was[i], S.score[i]));
   if (S.see) { S.see = false; requestAnimationFrame(() => $('.stop[aria-pressed=true]')?.scrollIntoView({ block: 'center', behavior: 'instant' })); }
 }
@@ -427,8 +426,8 @@ const level = (q, n = prog(q)) => q.t.filter(x => n >= x).length, levels = () =>
 /* badges gagnes depuis la derniere visite de la page */
 const unseen = () => { const w = store.get('g-won', {}); return Object.entries(levels()).reduce((s, [k, n]) => s + Math.max(0, n - (w[k] || 0)), 0); };
 const dot = n => n ? `<i class="dot">${n > 99 ? '99' : n}</i>` : '';
-/* badge : le dessin du defi (meme nom que lui, ou celui indique par « a »), cercle du metal gagne ; gris et cadenas tant qu'il ne l'est pas */
-const draws = q => q.a || q.id, pin = (q, lv) => `<span class="med ${METAL[lv] || 'off'}" style="--line:${G.quests.groups[q.g].c}">${round(draws(q))}${lv ? `<span class="pips">${[1, 2, 3].map(k => `<b${k <= lv ? ' class="got"' : ''}></b>`).join('')}</span>` : art('verrou', 'lock')}</span>`;
+/* badge : le dessin du defi (meme nom que lui, celui indique par « a », ou une icone de l'interface, « i »), cercle du metal gagne ; gris tant qu'il ne l'est pas */
+const draws = q => q.a || q.id, pin = (q, lv) => `<span class="med ${METAL[lv] || 'off'}" style="--line:${G.quests.groups[q.g].c}">${face(q)}</span>`;
 /* des lieux pour avancer : favoris, incontournables et lieux testes d'abord, et un choix qui tourne chaque semaine */
 function ideas(q, n = 3) {
   const w = week(jst()), rank = p => fav.has(p.id) ? 0 : p.o.includes('top') ? 1 : p.o.includes('ok') ? 2 : 3, mix = p => hid(p.id + w); let l;
@@ -441,34 +440,37 @@ function ideas(q, n = 3) {
   else l = P.filter(p => !been[p.id] && hits(q, p));
   return l.sort((a, b) => rank(a) - rank(b) || mix(a).localeCompare(mix(b))).slice(0, n);
 }
+const face = q => q.i ? `<i class="disc pict">${ic(q.i)}</i>` : round(draws(q));
 const ideaRow = p => `<li ${line(p)}><a href="#l-${p.id}"><span class="ic">${ic(p.c)}</span><span><b>${esc(nm(p))}</b><small>${esc(Z[p.z].name)}${been[p.id]?.k ? ' · ' + plur('nVisits', been[p.id].k) : ''}</small></span></a></li>`;
 const left = q => q.k ? 0 : P.filter(p => !been[p.id] && hits(q, p)).length, allBtn = q => left(q) ? `<button class="btn" type="button" data-quest="${q.id}">${plur('dfPlaces', left(q))}</button>` : '';
-/* le badge choisi s'ouvre sous sa rangee : ce qu'il demande, ou on en est, des idees */
+/* la voie d'un defi quitte la ligne principale et passe par trois arrets, bronze, argent et or ; le point dit ou on en est, et s'arrete sur un palier tout juste atteint */
+function sideway(q, n, lv) {
+  const prev = lv ? q.t[lv - 1] : 0, f = lv > 2 ? 0 : (n - prev) / (q.t[lv] - prev), a = 32 * lv - 4, x = lv > 2 ? 'calc(100% + 18px)' : lv ? f ? `calc(${a}% + 20px + (32% - 40px)*${f.toFixed(3)})` : a + '%' : `calc((28% - 20px)*${f.toFixed(3)})`, d = 'M8 24V28Q8 32 11 35L26 50Q31 55 38 55';
+  return `<span class="trk${n ? '' : ' idle'}" style="--x:${x}" aria-hidden="true"><svg viewBox="0 0 38 94"><path class="way0" d="${d}"/><path class="way1" d="${d}"/>${n ? `<path class="way2" d="${d}"/>` : ''}</svg><i class="fill"></i>${q.t.map((k, i) => `<i class="stopn${lv > i ? ' ' + METAL[i + 1] : ''}${!f && lv < 3 && lv === i + 1 ? ' here' : ''}" style="left:${28 + 32 * i}%">${k}</i>`).join('')}${f ? '<i class="me"></i>' : ''}</span>`;
+}
+/* le defi choisi s'ouvre sous sa voie : ce qu'il demande, ou on en est, des idees */
 function itemBox(q) {
-  const n = prog(q), lv = level(q, n), prev = lv ? q.t[lv - 1] : 0, x = lv > 2 ? 100 : (lv + (n - prev) / (q.t[lv] - prev)) / 3 * 100, l = ideas(q), go = q.k === 'gacha' ? 'gacha' : q.k === 'trips' ? 'itineraires' : '';
-  return `<div class="item" id="item" style="--line:${G.quests.groups[q.g].c}"><div><h4>${esc(tx(q))}</h4><p>${esc(tx(q, 'n'))}</p>
-    <div class="way" style="--x:${x.toFixed(1)}%"><i class="fill"></i>${q.t.map((_, i) => `<i class="stopn${lv > i ? ' ' + METAL[i + 1] : ''}" style="left:${(i + 1) / 3 * 100}%"></i>`).join('')}<i class="me"></i></div><ol class="marks">${q.t.map(k => `<li>${k}</li>`).join('')}</ol>
+  const n = prog(q), lv = level(q, n), l = ideas(q), go = q.k === 'gacha' ? 'gacha' : q.k === 'trips' ? 'itineraires' : '';
+  return `<div class="item" id="item" style="--line:${G.quests.groups[q.g].c}"><div><p>${esc(tx(q, 'n'))}</p>
     <p class="at"><b>${lv > 2 ? fill('dfAll', { n }) : fill('dfTo' + (lv + 1), { n, t: q.t[lv] })}</b></p></div>${l.length && (lv < 3 || q.k) ? `<div><h5>${t({ review: 'dfRate', back: 'dfBack', best: 'dfBest' }[q.k] || 'dfIdeas')}</h5><ul class="ideas">${l.map(ideaRow).join('')}</ul></div>` : ''}<div class="acts">${allBtn(q)}${go ? `<a class="btn" href="#${go}">${t(go)}</a>` : ''}</div></div>`;
 }
 function placeItem() {
-  $('#item')?.remove(); document.querySelectorAll('.slot').forEach(b => b.setAttribute('aria-expanded', b.dataset.item === S.item)); const b = S.item && $(`[data-item="${S.item}"]`); if (!b) return;
-  [...b.parentElement.children].filter(x => x.offsetTop === b.offsetTop).at(-1).insertAdjacentHTML('afterend', itemBox(quest(S.item))); $('#item').style.setProperty('--at', b.offsetLeft + b.offsetWidth / 2 + 'px');
+  $('#item')?.remove(); document.querySelectorAll('.slot').forEach(b => b.setAttribute('aria-expanded', b.dataset.item === S.item)); if (S.item) $(`[data-item="${S.item}"]`)?.insertAdjacentHTML('afterend', itemBox(quest(S.item)));
 }
 function openItem(id, b) { S.item = S.item === id ? '' : id; placeItem(); const i = $('#item'); if (!i) return; const r = i.getBoundingClientRect(), low = innerHeight - (innerWidth < 1100 ? 70 : 12); if (r.bottom > low) scrollBy({ top: Math.min(r.bottom - low, b.getBoundingClientRect().top - 76) }); }
-let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide && S.view === 'defis') placeItem(); wide = innerWidth; });
-function board() { /* Tama montre le panneau : le defi de la semaine */
+function board() { /* le panneau des departs : le defi de la semaine, et les sept jours comme autant d'arrets */
   const w = week(jst()), q = weekly(w), end = addD(WEEK0, w * 7 + 6), days = Math.round((Date.parse(end) - Date.parse(jst())) / 864e5), ok = P.find(p => been[p.id]?.d && week(been[p.id].d) === w && hits(q, p));
-  return `<section class="week">${art(ok ? 'tama-joie' : 'tama-montre', 'tama')}<p class="bub"><b>${t(ok ? 'tamaDone' : 'tamaWeek')}</b>${t('tama')}</p><div class="board${ok ? ' ok' : ''}"><p class="bh"><span lang="ja">今週</span>${t('dfWeek')}<em>${ok ? t('dfDone') : days ? plur('dfLeft', days) : t('dfLast')}</em></p><div class="bq"><h3>${esc(tx(q))}</h3>${round(draws(q))}</div><p>${esc(ok ? fill('dfWith', { p: nm(ok) }) : fill('dfDo', { q: tx(q, 'n').replace(/\.$/, '') }))}</p>${ok ? '' : `<ul class="ideas">${ideas(q).map(ideaRow).join('')}</ul>${allBtn(q)}`}<p class="nw">${esc(fill('dfNextWeek', { q: tx(weekly(w + 1)) }))}</p></div></section>`;
+  return `<section class="week"><div class="board${ok ? ' ok' : ''}"><p class="bh"><span lang="ja">今週</span>${t('dfWeek')}<em>${ok ? t('dfDone') : days ? plur('dfLeft', days) : t('dfLast')}</em></p><div class="bq"><h3>${esc(tx(q))}</h3>${face(q)}</div><div class="days" aria-hidden="true">${Array.from({ length: 7 }, (_, i) => `<i class="${i < 6 - days ? 'past' : i === 6 - days ? 'now' : ''}"></i>`).join('')}</div><p>${esc(ok ? fill('dfWith', { p: nm(ok) }) : fill('dfDo', { q: tx(q, 'n').replace(/\.$/, '') }))}</p>${ok ? '' : `<ul class="ideas">${ideas(q).map(ideaRow).join('')}</ul>${allBtn(q)}`}<p class="nw">${esc(fill('dfNextWeek', { q: tx(weekly(w + 1)) }))}</p></div></section>`;
 }
 function defis() {
   const { groups, quests } = G.quests, won = store.get('g-won', {}), lv = levels(), n = lvl(), fresh = q => lv[q.id] > (won[q.id] || 0);
-  const slot = q => { const k = prog(q), l = lv[q.id]; return `<button class="slot${fresh(q) ? ' new' : ''}" type="button" data-item="${q.id}" aria-expanded="false">${pin(q, l)}<b>${esc(tx(q))}</b><small>${fresh(q) ? `<span class="tag">${t('dfNew')}</span>` : l > 2 ? t('m3') : fill('cellN', { n: k, a: q.t[l] })}</small></button>`; };
-  $('#v-defis').innerHTML = seg('defis') + `<h2 class="vh">${t('dfH')}</h2><div class="duo q">${hud()}${board()}<div class="side"><h3 class="part">${t('inv')}</h3><p>${esc(plur('dfCount', n, { m: quests.length * 3 }))} ${t('dfHow')}</p>${groups.map((g, k) => `<h4>${esc(tx(g))}</h4><div class="inv">${quests.filter(q => q.g === k).map(slot).join('')}</div>`).join('')}</div></div>`;
+  const slot = q => { const k = prog(q), l = lv[q.id]; return `<button class="slot${fresh(q) ? ' new' : ''}" type="button" data-item="${q.id}" aria-expanded="false"><b>${esc(tx(q))}</b><small>${fresh(q) ? `<span class="tag">${t('dfNew')}</span>` : l > 2 ? t('m3') : fill('cellN', { n: k, a: q.t[l] })}</small>${sideway(q, k, l)}${pin(q, l)}</button>`; };
+  $('#v-defis').innerHTML = seg('defis') + `<h2 class="vh">${t('dfH')}</h2><div class="duo q">${hud()}${board()}<div class="side"><h3 class="part">${t('inv')}</h3><p>${esc(plur('dfCount', n, { m: quests.length * 3 }))} ${t('dfHow')}</p><div class="trunk">${groups.map((g, k) => `<h4>${esc(tx(g))}</h4><div class="inv">${quests.filter(q => q.g === k).map(slot).join('')}</div>`).join('')}</div></div></div>`;
   watch($('#v-defis')); placeItem(); store.set('g-won', lv); chrome();
 }
 /* un badge vient d'etre gagne : on le fete dans la fiche */
 const confetti = c => calm() ? '' : `<div class="conf" aria-hidden="true">${Array.from({ length: 22 }, (_, i) => { const a = i / 22 * 6.283 + Math.random() * .4, d = 90 + Math.random() * 130; return `<i style="--x:${(Math.cos(a) * d).toFixed()}px;--y:${(Math.sin(a) * d * .8 - 40).toFixed()}px;--r:${(Math.random() * 720 - 360).toFixed()}deg;background:${i % 3 ? c : i % 2 ? 'var(--ink)' : '#ffc400'}"></i>`; }).join('')}</div>`;
-const wonBox = (l, wk) => l.length || wk ? `<div class="won" role="status">${confetti(G.quests.groups[(l[0] || [quest('semaine')])[0].g].c)}${art('tama-joie', 'tama')}<div>${wk ? `<p class="wk"><b>${t('dfWeekWon')}</b></p>` : ''}${l.map(([q, lv]) => `<p>${pin(q, lv)}<span>${t('dfWon')}<b>${esc(tx(q))}, ${t('m' + lv)}</b></span></p>`).join('')}<a class="txt" href="#defis">${t('dfSee')}</a></div></div>` : '';
+const wonBox = (l, wk) => l.length || wk ? `<div class="won" role="status">${confetti(G.quests.groups[(l[0] || [quest('semaine')])[0].g].c)}<div>${wk ? `<p class="wk"><b>${t('dfWeekWon')}</b></p>` : ''}${l.map(([q, lv]) => `<p>${pin(q, lv)}<span>${t('dfWon')}<b>${esc(tx(q))}, ${t('m' + lv)}</b></span></p>`).join('')}<a class="txt" href="#defis">${t('dfSee')}</a></div></div>` : '';
 /* ce que rapporte une visite ici */
 function counts(p) {
   const w = week(jst()), l = G.quests.quests.filter(q => !q.k && hits(q, p) && level(q) < 3), nq = q => q.k ? t('dfWeek') : tx(q);
@@ -529,12 +531,12 @@ function machine() {
 }
 function prize(p) {
   store.set('g-drawn', [...new Set([p.id, ...store.get('g-drawn', [])])].slice(0, 400)); /* pour le defi « main heureuse » */
-  return `${confetti(Z[p.z].color)}<div class="ta"><button class="txt back" type="button" data-machine>← ${t('gaBack')}</button>${art('tama-joie', 'tama')}</div><div class="prize" ${line(p)}>${card(p)}</div><div class="acts"><a class="btn main" href="#l-${p.id}">${t('see')}</a><button class="btn" type="button" data-turn>${ic('gacha')}${t('gaAgain')}</button></div>`;
+  return `${confetti(Z[p.z].color)}<div class="ta"><button class="txt back" type="button" data-machine>← ${t('gaBack')}</button></div><div class="prize" ${line(p)}>${card(p)}</div><div class="acts"><a class="btn main" href="#l-${p.id}">${t('see')}</a><button class="btn" type="button" data-turn>${ic('gacha')}${t('gaAgain')}</button></div>`;
 }
 function gacha() {
   const l = pool(), p = ga.p, opt = (v, n, k) => `<option value="${v}" ${ga[k] === v ? 'selected' : ''}>${esc(n)}</option>`, { '': any, ...areas } = t('areas'); if (ga.st !== 'open') refill(l);
   const tray = ga.st === 'drop' ? `<button class="btn main" type="button" data-open>${t('gaOpen')}</button><p>${esc(fill('gaFrom', { z: Z[p.z].name }))}</p>`
-    : l.length ? `<button class="btn main" type="button" data-turn>${t('gaTurn')}</button><p>${plur('gaCount', l.length)}</p>` : `${art('tama-dort', 'tama')}<p>${t('gaNone')}</p>`;
+    : l.length ? `<button class="btn main" type="button" data-turn>${t('gaTurn')}</button><p>${plur('gaCount', l.length)}</p>` : `<p>${t('gaNone')}</p>`;
   $('#v-gacha').innerHTML = seg('gacha') + `<h2 class="vh">${t('gacha')}</h2><p class="how">${t('gaHow')}</p><div class="dates"><label>${t('where')}<select data-ga="w">${opt('', any, 'w')}${navigator.geolocation ? opt('me', t('gaMe'), 'w') : ''}${Object.entries(areas).map(([k, n]) => opt(k, n, 'w')).join('')}<optgroup label="${esc(t('zones'))}">${G.zones.map(z => opt('z:' + z.id, z.name, 'w')).join('')}</optgroup></select></label><label>${t('gaMood')}<select data-ga="c">${opt('', t('gaAny'), 'c')}${CATS.map(c => opt(c, t(c), 'c')).join('')}</select></label></div>${ga.no ? `<p class="nopos" role="alert">${t(ga.no)}</p>` : ''}`
     + `<div class="ga" id="ga" data-st="${ga.st}">${ga.st === 'open' ? prize(p) : machine() + `<div class="tray">${tray}</div>`}</div>`;
   roll(); watch($('#v-gacha')); hang($('#v-gacha'));
