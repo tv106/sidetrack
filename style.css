@@ -80,7 +80,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-l
 .search svg{position:absolute;left:12px;top:12px;width:20px;height:20px;color:var(--soft)}
 #q{width:100%;height:44px;border:1px solid var(--rule);border-radius:4px;background:var(--field);padding:0 12px 0 40px;font-size:16px}
 #chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(16px,5vw));padding:3px max(16px,5vw)}
-#chips button{flex:none;height:44px;padding:0 14px 3px 11px;border:1px solid var(--rule);border-radius:22px;background:var(--bg);font-weight:700;display:flex;align-items:center;gap:7px;white-space:nowrap}
+#chips button{flex:none;height:44px;padding:0 calc(14px + var(--ex,0px)) 3px calc(11px + var(--ex,0px));border:1px solid var(--rule);border-radius:22px;background:var(--bg);font-weight:700;display:flex;align-items:center;gap:7px;white-space:nowrap}
 #chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #chips svg{width:19px;height:19px}
 #cats{align-items:center}
@@ -97,9 +97,9 @@ svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-l
 /* rayons du shopping, sur leur propre ligne */
 #subs{grid-column:1/-1;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-2px calc(-1*max(16px,5vw)) 0;padding:3px max(16px,5vw)}
 #subs[hidden]{display:none}
-#subs button{flex:none;height:40px;padding:0 13px 3px 10px;border:1px solid var(--rule);border-radius:20px;background:var(--field);display:flex;align-items:center;gap:6px;white-space:nowrap}
+#subs button{flex:none;height:40px;padding:0 calc(13px + var(--ex,0px)) 3px calc(10px + var(--ex,0px));border:1px solid var(--rule);border-radius:20px;background:var(--field);display:flex;align-items:center;gap:6px;white-space:nowrap}
 #subs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
-#subs button:not(:has(svg)){padding:0 14px 3px}
+#subs button:not(:has(svg)){padding:0 calc(14px + var(--ex,0px)) 3px}
 #subs svg{width:18px;height:18px}
 @media(min-width:1000px){#subs{flex-wrap:wrap}}
 

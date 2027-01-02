@@ -31,6 +31,24 @@ const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const dec = async (k, buf) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, k, buf.slice(12));
 const idb = (mode, fn) => new Promise(res => { try { const r = indexedDB.open('guide', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onerror = () => res(null); r.onsuccess = () => { const q = fn(r.result.transaction('k', mode).objectStore('k')); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }; } catch { res(null); } });
 let head, blob;
+/* Le navigateur peut garder une vieille page (10 minutes chez l'hebergeur, des jours si l'app reste ouverte) alors que le guide, lui, est pris a jour : ce qu'elle ne connait pas disparaitrait.
+   Au demarrage et au retour dans l'app, on compare donc avec le site, et on recharge quand la nouvelle page est vraiment servie. */
+const PAGE = new URL(document.currentScript.src).searchParams.get('v');
+const midst = () => G && (document.querySelector('dialog[open]') || S.q || S.quest || ga.st || ac.busy) || [...document.querySelectorAll('input,textarea')].some(e => e.value !== e.defaultValue && e.offsetParent && !/^(search|checkbox|radio)$/.test(e.type));
+async function renew() {
+  try {
+    const h = await (await fetch('meta.json', { cache: 'no-cache' })).json(); head ??= h;
+    if (!h.i || (h.i === PAGE && h.v === head.v) || Date.now() - (sessionStorage.getItem('g-renew') || 0) < 6e4) return false;
+    if (!(await (await fetch(location.pathname + location.search, { cache: 'reload' })).text()).includes('app.js?v=' + h.i) || midst()) return false;
+    sessionStorage.setItem('g-renew', Date.now()); if (G) sessionStorage.setItem('g-back', JSON.stringify({ cat: S.cat, marks: [...S.marks], more: S.more, y: scrollY }));
+    location.reload(); return true;
+  } catch { return false; }
+}
+let looked = Date.now(); document.addEventListener('visibilitychange', async () => {
+  if (document.hidden || Date.now() - looked < 6e4) return; looked = Date.now();
+  for (let i = 0; i < 20; i++) { await new Promise(r => setTimeout(r, 300)); if (!ac.busy) break; } /* laisse finir l'enregistrement du carnet */
+  if (!document.hidden) renew();
+});
 async function load() { if (!head) head = await (await fetch('meta.json', { cache: 'no-cache' })).json(); if (!blob) blob = await (await fetch('guide.bin?v=' + head.v)).arrayBuffer(); }
 async function unlock(k) { G = JSON.parse(new TextDecoder().decode(await dec(k, blob))); key = k; }
 /* lien d'invitation : « #i=… » porte la cle du guide. Ce qui suit le # n'est jamais envoye au serveur, et la cle quitte l'adresse aussitot lue */
@@ -44,6 +62,7 @@ $('#lock-form').addEventListener('submit', async e => {
   const r = await tryLink($('#lien').value); m.textContent = lockSay[r] || ''; if (r) $('#lien').select(); else $('#lien').value = ''; b.disabled = false;
 });
 (async () => {
+  if (await renew()) return;
   if (/^#i=/.test(location.hash)) { const r = await tryLink(location.hash); if (!r) return; clean(); if (API) lockTab('pw'); $('#lock-msg').textContent = lockSay[r]; }
   const k = await idb('readonly', s => s.get('key')); if (k) try { await load(); await unlock(k); start(); } catch {}
 })();
@@ -107,10 +126,10 @@ function chrome() {
   $('#q').placeholder = t(innerWidth < 700 ? 'searchS' : 'search'); $('#q').setAttribute('aria-label', t('search'));
   const chip = (k, on, a, i = '') => `<button type="button" ${a}="${k}" aria-pressed="${on}">${i}${t(k === 'new' ? 'tNew' : k)}</button>`;
   const x = $('#chips').scrollLeft, sx = $('#subs').scrollLeft, on = topCat(S.cat), subs = SUBS[on];
-  $('#subs').hidden = !subs; $('#subs').innerHTML = subs ? subs.map(r => chip(r, S.cat === r, 'data-cat', I[r] ? ic(r) : '')).join('') : ''; $('#subs').scrollLeft = sx;
+  $('#subs').hidden = !subs; $('#subs').innerHTML = subs ? subs.map(r => chip(r, S.cat === r, 'data-cat', I[r] ? ic(r) : '')).join('') : ''; peek($('#subs')); $('#subs').scrollLeft = sx;
   $('#chips').innerHTML = '<div id="cats">' + CATS.map(c => chip(c, c === on, 'data-cat', ic(c))).join('') + '</div><div id="marks">' + (S.quest ? `<button type="button" data-noquest aria-pressed="true" aria-label="${esc(t('dfOff') + ' : ' + tx(quest(S.quest)))}">${esc(tx(quest(S.quest)))}${ic('x')}</button>` : '') + [...['todo', 'seen'].filter(m => S.marks.has(m) || (m === 'todo' && S.view === 'carte' && begun())), ...MARKS].map(m => chip(m, S.marks.has(m), 'data-mark')).join('') + '</div>';
   areaSel($('#area'), true);
-  $('#chips').scrollLeft = x;
+  peek($('#chips')); $('#chips').scrollLeft = x;
 }
 const areaSel = (s, zones) => { s.innerHTML = Object.entries(t('areas')).map(([k, l]) => `<option value="${k}" ${S.area === k && !(zones && S.zone) ? 'selected' : ''}>${esc(l)}</option>`).join('') + (zones ? `<optgroup label="${esc(t('zones'))}">${G.zones.map(z => `<option value="z:${z.id}" ${S.zone === z.id ? 'selected' : ''}>${esc(z.name)}</option>`).join('')}</optgroup>` : ''); s.setAttribute('aria-label', t('where')); };
 let LIST = {}; /* lieux de chaque categorie affichee, dans l'ordre */
@@ -121,13 +140,14 @@ function showMore(b, c) {
   for (const k of ['cards', 'rows']) { const add = box.querySelector('.' + k), to = body.querySelector('.' + k); if (add) to ? to.append(...add.children) : k === 'cards' ? body.prepend(add) : body.append(add); }
   b.outerHTML = moreBtn(c); next?.focus({ preventScroll: true });
 }
-/* rangee des quartiers : elargit un peu les cartes pour que celle du bord soit coupee, ce qui invite a faire defiler */
-function peek() {
-  const r = $('#rail'), W = r.clientWidth; r.style.removeProperty('--ex'); if (r.scrollWidth <= W) return;
-  const c = getComputedStyle(r), ws = [...r.children].map(a => a.getBoundingClientRect().width), part = e => { let x = parseFloat(c.paddingLeft); for (const w of ws) { if (x + w + 2 * e > W) return (W - x) / (w + 2 * e); x += w + 2 * e + parseFloat(c.columnGap); } return 1; };
+/* rangees des quartiers, des categories et des rayons : elargit un peu les cartes pour que celle du bord soit coupee, ce qui invite a faire defiler */
+function peek(r) {
+  const W = r.clientWidth, was = parseFloat(r.style.getPropertyValue('--ex')) || 0; r.style.removeProperty('--ex'); if (r.scrollWidth <= W) return;
+  const c = getComputedStyle(r), ws = [...r.querySelectorAll('a,button')].map(a => a.getBoundingClientRect()).sort((a, b) => a.left - b.left).map(a => a.width), part = e => { let x = parseFloat(c.paddingLeft); for (const w of ws) { if (x + w + 2 * e > W) return (W - x) / (w + 2 * e); x += w + 2 * e + parseFloat(c.columnGap); } return 1; };
+  if (was && part(was) > .32 && part(was) < .68) { r.style.setProperty('--ex', was + 'px'); return; } /* deja bon : un bouton choisi, donc plus gras, ne fait pas bouger la rangee */
   for (let e = 0; e <= 24; e += .5) { const v = part(e); if (v > .35 && v < .65) { r.style.setProperty('--ex', e + 'px'); return; } }
 }
-addEventListener('resize', peek); document.fonts?.ready.then(peek);
+const peeks = () => ['#rail', '#chips', '#subs'].forEach(x => peek($(x))); addEventListener('resize', peeks); document.fonts?.ready.then(peeks);
 /* bandeau : la photo du quartier choisi, sinon celle de l'accueil ; l'ancienne reste dessous le temps du fondu */
 async function hero() {
   const h = Z[S.zone]?.h || { f: G.hero }, box = $('#hero'); if (box.dataset.f === h.f) return; box.dataset.f = h.f;
@@ -142,7 +162,7 @@ function lieux() {
   const ps = P.filter(p => match(p)).sort((a, b) => !!been[a.id] - !!been[b.id] || a.k - b.k), near = new Set(P.filter(p => match(p, true)).map(p => p.z)), zs = G.zones.filter(z => near.has(z.id)), rx = $('#rail').scrollLeft;
   $('#hero-txt').innerHTML = `<h1>${esc(t('title'))}</h1><p>${esc(t('intro').replace('{n}', P.filter(p => !p.o.includes('new')).length).replace('{m}', P.filter(p => p.o.includes('new')).length).replace('{z}', G.zones.length))}</p><a class="btn" href="#gacha">${ic('gacha')}${t('gaGo')}</a>`;
   $('#rail').innerHTML = zs.map(z => `<a href="#${S.zone === z.id ? 'lieux' : 'z-' + z.id}" ${S.zone === z.id ? 'aria-current="true"' : ''} style="--line:${z.color}"><b lang="ja">${esc(z.ja.split('・')[0])}</b><span>${esc(z.name)}</span><i></i></a>`).join('') || '<a class="void" aria-hidden="true"><b>&nbsp;</b><span>&nbsp;</span><i></i></a>'; /* rangee vide : garde sa hauteur */
-  peek(); $('#rail').scrollLeft = rx;
+  peek($('#rail')); $('#rail').scrollLeft = rx;
   const on = topCat(S.cat), themes = CATS.flatMap(c => c === 'shop' || c === on ? [...SUBS[c] || [], c] : c);
   LIST = {}; themes.forEach(c => { const l = ps.filter(p => (themes.includes(p.r) ? p.r : p.c) === c); if (l.length) LIST[c] = l; });
   /* recherche : une seule liste (noms d'abord, puis mots qui commencent pareil, puis le reste) et un raccourci vers le quartier cherche */
@@ -986,6 +1006,9 @@ function start() {
   P.forEach(p => { const n = p.o.includes('new'), r = has1(p) ? (p.o.includes('top') ? 0 : n ? 2 : 1) : n ? 4 : 3, k = [p.c, r, p.z].join(); turn[k] = (turn[k] ?? -1) + 1; p.k = r * 1e6 + turn[k] * 100 + zi[p.z]; });
   mine.forEach(r => { r.stops = r.stops.filter(i => Z.by[i]?.p); }); /* un lieu a pu quitter le guide */
   document.body.classList.remove('locked'); $('#app').hidden = false;
-  route(); startCpt();
+  let b = null; try { b = JSON.parse(sessionStorage.getItem('g-back')); sessionStorage.removeItem('g-back'); } catch {} /* page rechargee par renew() : memes filtres, meme endroit */
+  if (b) { S.cat = b.cat; S.marks = new Set(b.marks); }
+  route(); if (b) { S.more = b.more; if (S.view === 'lieux') lieux(); jump(b.y); }
+  startCpt();
 }
 }
