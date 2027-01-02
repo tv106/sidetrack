@@ -83,13 +83,10 @@ svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-l
 #chips button{flex:none;height:44px;padding:0 calc(14px + var(--ex,0px)) 3px calc(11px + var(--ex,0px));border:1px solid var(--rule);border-radius:22px;background:var(--bg);font-weight:700;display:flex;align-items:center;gap:7px;white-space:nowrap}
 #chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #chips svg{width:19px;height:19px}
-#cats{align-items:center}
-#cats,#marks{display:flex;gap:8px;flex:none}
-#cats{padding-right:8px;border-right:1px solid var(--rule)}
 #filters{grid-template-columns:minmax(0,1fr) auto}#chips{grid-column:1/-1}#area{max-width:42vw}
-@media(min-width:1000px){#filters{grid-template-columns:minmax(180px,260px) 190px minmax(0,1fr)}#area{max-width:none}#marks{flex:initial;min-width:0;overflow-x:auto;scrollbar-width:none;padding:3px;margin:-3px}#marks button{flex:none}#chips{display:contents}#cats{grid-row:2;grid-column:1/-1;border:0;padding:3px;margin:-3px;overflow-x:auto;scrollbar-width:none}}
-/* assez large : recherche et etiquettes sur une ligne, zone et categories sur l'autre, sans rien a faire glisser */
-@media(min-width:1240px){#filters{grid-template-columns:190px 60px minmax(0,1fr)}.search{grid-column:1/3}#marks{grid-column:3}#area{grid-row:2;grid-column:1}#cats{grid-column:2/-1}}
+@media(min-width:1000px){#filters{grid-template-columns:minmax(0,1fr) 190px}#area{max-width:none}}
+/* tres large : tout sur une ligne */
+@media(min-width:1560px){#filters{grid-template-columns:260px 190px minmax(0,1fr)}#chips{grid-column:3}}
 
 /* la police pose ses lettres un peu bas : les boutons ont 3px de plus en bas, et les icones redescendent d'autant */
 :is(#chips button,#subs button,.btn) svg{position:relative;top:1.500px}
@@ -487,17 +484,32 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
 .gotb h3{font-size:21px;font-weight:900}
 
 /* une etiquette de plus une fois le carnet commence : tout doit encore tenir sur la ligne */
-@media(min-width:1000px) and (max-width:1420px){#marks:has([data-mark=todo],[data-mark=seen]){gap:5px}#marks:has([data-mark=todo],[data-mark=seen]) button{padding:0 10px 3px;font-size:15px}}
 /* telephone : un filtre actif passe devant, sinon on ne voit ni qu'il agit ni comment l'enlever */
-@media(max-width:999px){#cats,#marks{display:contents}#chips button{order:2}#chips [data-mark][aria-pressed=true]{order:1}#chips [data-mark=todo]{order:0}}
-.states{display:flex;max-width:460px;border:1px solid var(--rule);border-radius:4px;overflow:hidden;margin-top:22px}
-.states button{flex:1 1 auto;min-height:46px;padding:0 8px 3px;border:0;background:none;font-weight:700;font-size:15px;white-space:nowrap}
-.states button+button{border-left:1px solid var(--rule)}
-.states button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.states small{font-size:14px;font-weight:500}
-.states+.theme{padding-top:26px}
+/* filtres d'appoint : bloc soude = un seul choix, cases a cocher = tout a la fois (voir refine()) */
+.refine{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.pick,.needs{display:flex}.needs{gap:8px;flex-wrap:wrap}
+.pick{border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+.pick button,.needs button{min-height:52px;padding:3px 13px 6px;border:0;background:none;font-weight:700;font-size:15px;line-height:1.25;white-space:nowrap}
+.pick button+button{border-left:1px solid var(--rule)}
+.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pick small,.needs small{display:block;font-size:13px;font-weight:500}
+.needs button{display:flex;flex:none;align-items:center;gap:9px;border:1px solid var(--rule);border-radius:4px;padding-left:11px;text-align:left}
+.needs button[aria-checked=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.needs i{flex:none;width:20px;height:20px;border:2px solid var(--soft);border-radius:4px;position:relative;top:1px}
+.needs [aria-checked=true] i{background:var(--ink);border-color:var(--ink)}
+.needs [aria-checked=true] i::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--bg);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.refine :disabled{opacity:.45;cursor:default}
+.quest{display:flex;align-items:center;gap:6px;min-height:52px;padding:0 13px 3px;border:0;border-radius:4px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;white-space:nowrap}
+.quest svg{width:16px;height:16px;position:relative;top:1.5px}
+@media(max-width:700px){.refine:not(.line)>.pick,.refine:not(.line)>.needs{width:100%}.refine:not(.line) button:not(.quest){flex:1 0 auto;padding-inline:8px}}
+@media(max-width:389px){.refine:not(.line) .pick button{padding-inline:5px}}@media(max-width:350px){.refine:not(.line) .pick button{font-size:13px;padding-inline:3px}}
+/* pendant une recherche et sur la carte : une seule ligne, qui defile, pour laisser la place aux resultats */
+.refine.line,.line .needs{flex-wrap:nowrap}.refine.line>*{flex:none}
+#list .refine.line,#refine{overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*max(16px,5vw));padding-inline:max(16px,5vw)}
+#refine{grid-column:1/-1}#refine[hidden]{display:none}#refine .refine{margin:0;width:max-content}
+.refine+.theme{padding-top:26px}
 .sum{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin-top:20px;font-size:17px}
-.states+.sum{margin-top:10px}
+.refine+.sum{margin-top:12px}
 .tozone{margin:12px calc(-1*max(16px,5vw)) 0;padding:3px max(16px,5vw);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .tozone .btn{flex:none}
 .tozone .btn i{width:16px;height:10px;border-radius:2px;background:var(--line);position:relative;top:1.500px}
@@ -574,7 +586,7 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
 .card .ph img.on{transform:none}
 @media(hover:hover){.card:hover .ph img.on{transform:scale(1.045)}.slot:hover .med{transform:scale(1.050)}}
 .med{transition:transform .25s cubic-bezier(.3,1.400,.5,1)}
-:is(.btn,#chips button,#subs button,.taste button,.states button,.seg a,.rates button,#rail a,.slot,.fav,#nav a,#up){transition:transform .14s,background-color .16s,color .16s,border-color .16s}
+:is(.btn,#chips button,#subs button,.taste button,.pick button,.needs button,.seg a,.rates button,#rail a,.slot,.fav,#nav a,#up){transition:transform .14s,background-color .16s,color .16s,border-color .16s}
 :is(.btn,#chips button,#subs button,.taste button,.rates button,#rail a,.slot):active{transform:scale(.955)}
 .fav:active{transform:scale(.82)}
 .card:has(h3 a:active) .ph{transform:scale(.975)}
@@ -694,7 +706,5 @@ dialog[open]::backdrop{animation:fade .25s}
 .gain .art{width:28px;height:28px}
 .gain b{color:#111}
 .empty .tama{width:170px;margin-bottom:12px}
-#chips [data-noquest] svg{width:16px;height:16px;margin-left:4px}
-@media(max-width:999px){#chips [data-noquest]{order:0}}
 #dlg #been{overflow:clip}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,*::backdrop{animation:none!important;transition:none!important}}

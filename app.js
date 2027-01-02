@@ -23,7 +23,7 @@ const ic = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[k] || I[k.split
 /* « shop » regroupe des rayons ; chaque rayon est une categorie a part entiere dans la liste.
    « eat » et « cafe » restent d'un bloc dans la vue d'ensemble et se decoupent (p.r) quand on les choisit. */
 const SHOP = ['mode', 'vintage', 'jewel', 'records', 'books', 'home', 'pop', 'geek', 'mall'], CATS = ['eat', 'cafe', 'night', 'shop', 'culture', 'walk', 'fun'], SUBS = { shop: SHOP, eat: ['wa', 'noodle', 'asia', 'euro', 'burger', 'falafel', 'green', 'bistro'].map(k => 'eat/' + k), cafe: ['coffee', 'sweet', 'bread', 'brunch', 'garden', 'art', 'local'].map(k => 'cafe/' + k) },
-  topCat = c => CATS.find(k => k === c || SUBS[k]?.includes(c)) || '', FIRST = 6, STEP = 18, MARKS = ['top', 'ok', 'new', 'vege', 'gf', 'lgbt'], NAV = ['lieux', 'carte', 'itineraires', 'agenda', 'carnet', 'pratique'], VIEWS = [...NAV, 'favoris', 'gacha', 'defis'];
+  topCat = c => CATS.find(k => k === c || SUBS[k]?.includes(c)) || '', FIRST = 6, STEP = 18, NAV = ['lieux', 'carte', 'itineraires', 'agenda', 'carnet', 'pratique'], VIEWS = [...NAV, 'favoris', 'gacha', 'defis'];
 
 /* ---------- dechiffrement ---------- */
 let key, G, Z, P, lang = store.get('g-lang', (navigator.language || 'fr').startsWith('fr') ? 'fr' : 'en');
@@ -127,7 +127,8 @@ function chrome() {
   const chip = (k, on, a, i = '') => `<button type="button" ${a}="${k}" aria-pressed="${on}">${i}${t(k === 'new' ? 'tNew' : k)}</button>`;
   const x = $('#chips').scrollLeft, sx = $('#subs').scrollLeft, on = topCat(S.cat), subs = SUBS[on];
   $('#subs').hidden = !subs; $('#subs').innerHTML = subs ? subs.map(r => chip(r, S.cat === r, 'data-cat', I[r] ? ic(r) : '')).join('') : ''; peek($('#subs')); $('#subs').scrollLeft = sx;
-  $('#chips').innerHTML = '<div id="cats">' + CATS.map(c => chip(c, c === on, 'data-cat', ic(c))).join('') + '</div><div id="marks">' + (S.quest ? `<button type="button" data-noquest aria-pressed="true" aria-label="${esc(t('dfOff') + ' : ' + tx(quest(S.quest)))}">${esc(tx(quest(S.quest)))}${ic('x')}</button>` : '') + [...['todo', 'seen'].filter(m => S.marks.has(m) || (m === 'todo' && S.view === 'carte' && begun())), ...MARKS].map(m => chip(m, S.marks.has(m), 'data-mark')).join('') + '</div>';
+  $('#chips').innerHTML = CATS.map(c => chip(c, c === on, 'data-cat', ic(c))).join('');
+  const rf = $('#refine'), rx = rf.scrollLeft; rf.hidden = S.view !== 'carte'; rf.innerHTML = rf.hidden ? '' : refine(); rf.scrollLeft = rx;
   areaSel($('#area'), true);
   peek($('#chips')); $('#chips').scrollLeft = x;
 }
@@ -174,8 +175,8 @@ function lieux() {
   const pz = zs.findIndex(x => x.id === S.pz), from = S.pz === S.zone ? '50%' : pz > i ? '96%' : '4%'; S.pz = S.zone; /* le train arrive du cote du quartier precedent */
   const sign = z ? `<section class="zone" id="z-${z.id}" style="--line:${z.color};--from:${from}"><div class="zone-head"><div class="sign"><p class="sign-ja" lang="ja">${esc(z.ja)}</p><h2>${esc(z.name)}</h2><div class="sign-band"><i></i></div><div class="sign-nav">${a ? `<a href="#z-${a.id}">← ${short(a)}</a>` : '<span></span>'}${b ? `<a href="#z-${b.id}">${short(b)} →</a>` : '<span></span>'}</div></div><p class="zone-info">${esc(tx(z))}<small>${esc(tx(z, 'a'))}</small><a class="btn" href="#lieux">${t('allZones')}</a></p></div></section>` : '';
   const ids = S.q && [lang, S.zone, ...S.marks, ...(LIST.found || []).map(p => p.id)].join(), same = S.typed && ids === S.ids && $('.sum'); S.ids = ids; $('#list').classList.toggle('typed', !!S.typed);
-  if (same) { $('.tozone')?.remove(); $('.sum').outerHTML = sum + jumpTo; S.more.found = Math.max(STEP, document.querySelectorAll('#list .card,#list .row').length); return; }
-  $('#list').innerHTML = sign + states() + sum + jumpTo + (Object.keys(LIST).length ? Object.entries(LIST).map(([c, l]) => `<section class="theme" id="c-${c}">${c === 'found' ? '' : `<h2>${ic(c)}${esc(t(c))}<small>${l.length}</small></h2>`}<div class="body">${group(l.slice(0, S.more[c] || FIRST))}</div>${moreBtn(c)}</section>`).join('')
+  if (same) { $('.tozone')?.remove(); $('.sum').outerHTML = sum + jumpTo; $('#list .refine').outerHTML = refine(); S.more.found = Math.max(STEP, document.querySelectorAll('#list .card,#list .row').length); return; }
+  $('#list').innerHTML = sign + refine() + sum + jumpTo + (Object.keys(LIST).length ? Object.entries(LIST).map(([c, l]) => `<section class="theme" id="c-${c}">${c === 'found' ? '' : `<h2>${ic(c)}${esc(t(c))}<small>${l.length}</small></h2>`}<div class="body">${group(l.slice(0, S.more[c] || FIRST))}</div>${moreBtn(c)}</section>`).join('')
     : `<div class="empty"><p>${t('none')}</p><button class="btn" type="button" data-reset>${t('reset')}</button></div>`) + ideaLink();
   watch($('#list'));
 }
@@ -298,16 +299,20 @@ function stampIt(d, b) {
   else v.r = v.r === +d.been ? 0 : +d.been;
   keepBeen(); const now = levels(); box.innerHTML = beenBox(p, msg, wonBox(G.quests.quests.filter(q => now[q.id] > was[q.id]).map(q => [q, now[q.id]]), prog(quest('semaine')) > wk)); watch(box); if (/^[123]$/.test(d.been) && v.r) toast(t(!signed() ? 'rated' : v.h ? 'cpPriv' : 'cpRated')); box.classList.toggle('fresh', add); box.querySelector(add ? '.rates button' : v && been[p.id] ? `[data-been="${d.been === 'less' && !v.k ? 'more' : d.been}"]` : '.btn').focus({ preventScroll: true });
   document.querySelectorAll(`:is(.card,.row) h3 a[href="#l-${p.id}"]`).forEach(a => a.closest('.card,.row').classList.toggle('seen', !!been[p.id]));
-  chrome(); if (S.view === 'carnet') carnet(); const s = $('.states'), h = states(); if (s && h) s.outerHTML = h;
+  chrome(); if (S.view === 'carnet') carnet(); const s = $('#list .refine'); if (s) s.outerHTML = refine();
 }
 const doneMark = () => `<span class="done" role="img" aria-label="${esc(t('beenYes'))}" lang="ja">済</span>`;
 const seg = v => `<div class="seg">${[['carnet', t('stamps')], ['favoris', t('favoris') + (fav.size ? ` (${fav.size})` : '')], ['gacha', t('gacha')], ['defis', t('defis') + (v === 'defis' ? '' : dot(unseen()))]].map(([k, l]) => `<a href="#${k}" ${v === k ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</div>`;
 const plur = (k, n, o) => fill(n === 1 || (!n && lang === 'fr') ? k + '1' : k, { n, ...o });
-/* en tete de liste : tous, non visites, visites */
-function states() {
-  if (!begun()) return '';
-  const all = S.marks, cur = all.has('todo') ? 'todo' : all.has('seen') ? 'seen' : ''; S.marks = new Set([...all].filter(m => !STATE[m])); const l = P.filter(p => match(p)), n = l.filter(STATE.seen).length; S.marks = all;
-  return `<div class="states" role="group" aria-label="${esc(t('visits'))}">${[['', 'stAll', l.length], ['todo', 'todo', l.length - n], ['seen', 'seen', n]].map(([k, w, c]) => `<button type="button" data-state="${k}" aria-pressed="${cur === k}">${t(w)} <small>${c}</small></button>`).join('')}</div>`;
+/* filtres d'appoint, en tete de liste et au-dessus de la carte. La forme dit la regle : bloc soude = un seul choix, cases a cocher = tout a la fois ;
+   le nombre annonce le resultat avant de toucher, et un choix sans aucun lieu ne se touche pas */
+const PICKS = { state: ['todo', 'seen'], level: ['top', 'ok', 'new'] }, NEEDS = ['vege', 'gf', 'lgbt'];
+const marksBut = (out, ...add) => new Set([...[...S.marks].filter(m => !out.includes(m)), ...add]);
+const countWith = marks => { const was = S.marks; S.marks = marks; const n = P.filter(p => match(p)).length; S.marks = was; return n; };
+function refine() {
+  const pick = (k, label) => `<div class="pick" role="group" aria-label="${esc(t(label))}">${['', ...PICKS[k]].map(m => { const on = m ? S.marks.has(m) : !PICKS[k].some(x => S.marks.has(x)), n = countWith(marksBut(PICKS[k], ...(m ? [m] : []))); return `<button type="button" data-${k}="${m}" aria-pressed="${on}" ${n || on || !m ? '' : 'disabled'}>${t(m ? short(m) : 'stAll')}<small>${n}</small></button>`; }).join('')}</div>`;
+  const short = m => ({ ok: 'okS', new: 'tNew', vege: 'vegeS', gf: 'gfS' }[m] || m);
+  return `<div class="refine${S.q || S.view === 'carte' ? ' line' : ''}">${S.quest ? `<button class="quest" type="button" data-noquest aria-label="${esc(t('dfOff') + ' : ' + tx(quest(S.quest)))}">${esc(tx(quest(S.quest)))}${ic('x')}</button>` : ''}${begun() ? pick('state', 'visits') : ''}${pick('level', 'level')}<div class="needs" role="group" aria-label="${esc(t('needs'))}">${NEEDS.map(m => { const on = S.marks.has(m), n = countWith(marksBut([], m)); return `<button type="button" role="checkbox" data-mark="${m}" aria-checked="${on}" ${n || on ? '' : 'disabled'}><i></i><span>${t(short(m))}<small>${n}</small></span></button>`; }).join('')}</div></div>`;
 }
 /* du carnet vers la liste, sur les seuls lieux non visites, au besoin ceux d'un defi */
 let toList = false;
@@ -720,7 +725,7 @@ const refresh = () => { S.more = {}; chrome(); if (S.view === 'lieux') { const t
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || !G) return; const d = b.dataset;
   if (d.my) my(d);
-  else if ('state' in d) { S.marks.delete('todo'); S.marks.delete('seen'); if (d.state) S.marks.add(d.state); refresh(); $(`[data-state="${d.state}"]`)?.focus({ preventScroll: true }); }
+  else if ('state' in d || 'level' in d) { const k = 'state' in d ? 'state' : 'level'; S.marks = marksBut(PICKS[k], ...(d[k] ? [d[k]] : [])); refresh(); $(`[data-${k}="${d[k]}"]`)?.focus({ preventScroll: true }); }
   else if ('gotodo' in d) goTodo();
   else if ('noquest' in d) { S.quest = ''; refresh(); }
   else if (d.quest) goTodo(d.quest);
@@ -738,7 +743,7 @@ document.addEventListener('click', e => {
   else if (d.lang) { lang = d.lang; store.set('g-lang', lang); const y = scrollY; view(S.view); jump(y); if (dlg.open) openPlace(location.hash.slice(3)); }
   else if (d.cat) { const up = topCat(d.cat); S.cat = S.cat !== d.cat ? d.cat : up !== d.cat ? up : ''; refresh(); }
   else if (d.more) showMore(b, d.more);
-  else if (d.mark) { const m = d.mark; if (S.marks.has(m)) S.marks.delete(m); else { /* « a decouvrir » exclut « teste » et « incontournable » */ (m === 'new' ? ['ok', 'top'] : m === 'ok' || m === 'top' ? ['new'] : m === 'todo' ? ['seen'] : []).forEach(x => S.marks.delete(x)); S.marks.add(m); } refresh(); if (S.marks.has(m)) $('#chips').scrollLeft = 0; }
+  else if (d.mark) { S.marks.has(d.mark) ? S.marks.delete(d.mark) : S.marks.add(d.mark); refresh(); $(`[data-mark="${d.mark}"]`)?.focus({ preventScroll: true }); }
   else if (d.taste) { evs.g.has(d.taste) ? evs.g.delete(d.taste) : evs.g.add(d.taste); const y = scrollY; agenda(); jump(y); }
   else if ('dclear' in d) { evs.a = evs.b = ''; store.set('g-dates', { a: '', b: '' }); agenda(); }
   else if (d.ics) ics(EV.events[+d.ics]);
