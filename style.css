@@ -26,9 +26,14 @@ button{cursor:pointer}
 .sign-nav a:hover{text-decoration:underline}
 
 /* ---- verrou ---- */
-body.locked{background:#111}
+body.locked:not(.opening){background:#111}
 #lock{min-height:100svh;display:grid;place-items:center;padding:16px}
-body:not(.locked) #lock{display:none}
+body:not(.locked) #lock,.opening #lock,body:not(.opening) #opening{display:none}
+/* ouverture : rien pendant une demi-seconde, puis une rame qui va et vient si le reseau est lent */
+#opening{position:fixed;inset:0;display:grid;place-items:center;animation:fade .4s .5s both}
+#opening i{position:relative;width:132px;height:6px;border-radius:3px;background:var(--rule);overflow:hidden}
+#opening i::after{content:"";position:absolute;inset:0 62% 0 0;border-radius:3px;background:var(--line);animation:shuttle 1s ease-in-out infinite alternate}
+@keyframes shuttle{to{transform:translateX(164%)}}
 .sign.big{width:min(520px,100%);padding:30px 0 26px}
 /* panneau d'entree : la ligne quitte l'axe principal, comme sur l'icone */
 .big .side{display:block;width:100%;margin:12px 0 20px;fill:none;stroke-width:18}

@@ -61,10 +61,14 @@ $('#lock-form').addEventListener('submit', async e => {
   e.preventDefault(); const m = $('#lock-msg'), b = $('#pw-go'); b.disabled = true; m.textContent = '…';
   const r = await tryLink($('#lien').value); m.textContent = lockSay[r] || ''; if (r) $('#lien').select(); else $('#lien').value = ''; b.disabled = false;
 });
+/* demarrage : la fenetre de connexion ne parait que s'il n'y a ni cle gardee ni lien, ou si l'ouverture echoue */
 (async () => {
+  const link = /^#i=/.test(location.hash), k = await idb('readonly', s => s.get('key')), ask = () => document.body.classList.remove('opening');
+  if (!link && !k) ask();
   if (await renew()) return;
-  if (/^#i=/.test(location.hash)) { const r = await tryLink(location.hash); if (!r) return; clean(); if (API) lockTab('pw'); $('#lock-msg').textContent = lockSay[r]; }
-  const k = await idb('readonly', s => s.get('key')); if (k) try { await load(); await unlock(k); start(); } catch {}
+  if (link) { const r = await tryLink(location.hash); if (!r) return; clean(); if (API) lockTab('pw'); $('#lock-msg').textContent = lockSay[r]; }
+  if (k) { try { await load(); } catch { if (!link) $(API ? '#in-msg' : '#lock-msg').textContent = lockSay.net; return ask(); } try { await unlock(k); return start(); } catch {} }
+  ask();
 })();
 
 /* ---------- photos ---------- */
@@ -980,7 +984,7 @@ async function cpt(m, b) {
 /* ---- ecran d'entree : ouvrir le guide avec son compte ---- */
 function lockTab(m) { $('#lock').dataset.m = m; document.querySelectorAll('#lock-tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); $('#lock-form').hidden = m !== 'pw'; $('#in-form').hidden = m !== 'in'; }
 if (API) {
-  $('#lock-tabs').hidden = false; $('#in-nom').value = ac.me?.nom || ''; lockTab('in');
+  $('#lock-tabs').hidden = false; $('#in-nom').defaultValue = ac.me?.nom || ''; /* valeur de depart : renew() ne doit pas y voir une saisie */ lockTab('in');
   $('#lock-tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { lockTab(b.dataset.m); $(b.dataset.m === 'in' ? '#in-nom' : '#lien').focus(); } });
   const say = { faux: 'Prénom ou mot de passe incorrect. / Wrong name or password.', pause: 'Trop d’essais : réessayez dans 15 minutes. / Too many tries: wait 15 minutes.', cle: 'Votre compte est bon, mais le guide a changé de clé : ouvrez ou collez ici une fois votre lien d’invitation. / Your account is fine, but the guide has a new key: open or paste your invitation link here once.' };
   $('#in-form').addEventListener('submit', async e => {
@@ -1010,7 +1014,7 @@ function start() {
   const turn = {}, zi = Object.fromEntries(G.zones.map((z, i) => [z.id, i]));
   P.forEach(p => { const n = p.o.includes('new'), r = has1(p) ? (p.o.includes('top') ? 0 : n ? 2 : 1) : n ? 4 : 3, k = [p.c, r, p.z].join(); turn[k] = (turn[k] ?? -1) + 1; p.k = r * 1e6 + turn[k] * 100 + zi[p.z]; });
   mine.forEach(r => { r.stops = r.stops.filter(i => Z.by[i]?.p); }); /* un lieu a pu quitter le guide */
-  document.body.classList.remove('locked'); $('#app').hidden = false;
+  document.body.classList.remove('locked', 'opening'); $('#app').hidden = false;
   let b = null; try { b = JSON.parse(sessionStorage.getItem('g-back')); sessionStorage.removeItem('g-back'); } catch {} /* page rechargee par renew() : memes filtres, meme endroit */
   if (b) { S.cat = b.cat; S.marks = new Set(b.marks); }
   route(); if (b) { S.more = b.more; if (S.view === 'lieux') lieux(); jump(b.y); }
