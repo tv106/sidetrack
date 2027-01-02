@@ -13,7 +13,7 @@ const I = {
   night: '<path d="M5 4h14l-7 8-7-8ZM12 12v7M8 20h8"/>', shop: '<path d="M5 8h14l1 12H4L5 8Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>', books: '<path d="M12 6c-2-1.6-5-2-8-1.5V18c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V4.500C17 4 14 4.400 12 6ZM12 6v13"/>',
   culture: '<path d="M3 5c6 1.500 12 1.500 18 0M5 10h14M7 6v14M17 6v14"/>', walk: '<path d="m3 19 6-11 4 7 2-3 6 7H3Z"/><circle cx="17" cy="6" r="2"/>', fun: '<path d="M12 3v18M4 8l16 8M20 8 4 16"/><circle cx="12" cy="12" r="9"/>',
   mode: '<path d="M8 4 3 7l2 4 2-1v10h10V10l2 1 2-4-5-3a4 4 0 0 1-8 0Z"/>', vintage: '<path d="M12 9V8a2.200 2.200 0 1 0-2.200-2.200M12 9l-9 7.200A1 1 0 0 0 3.600 18h16.800a1 1 0 0 0 .6-1.800L12 9Z"/>', jewel: '<path d="M7 5h10l4 5-9 10L3 10l4-5ZM3 10h18M9 10l3 10 3-10"/>',
-  records: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M6.500 12A5.500 5.500 0 0 1 12 6.500"/>', home: '<path d="m4 11 8-7 8 7v9H4v-9ZM10 20v-6h4v6"/>', pop: '<path d="m12 3 2.700 5.800 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.8L12 3Z"/>', geek: '<path d="M7 8h10a5 5 0 0 1 5 5v1a3.500 3.500 0 0 1-6.300 2H8.300A3.500 3.500 0 0 1 2 14v-1a5 5 0 0 1 5-5ZM8 10.500v4M6 12.500h4M15.500 11.500v.01M18 13.500v.01"/>', mall: '<path d="M4 9h16l-1.500-5h-13L4 9ZM5 9v11h14V9M9 20v-6h6v6"/>',
+  records: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M6.500 12A5.500 5.500 0 0 1 12 6.500"/>', home: '<path d="m4 11 8-7 8 7v9H4v-9ZM10 20v-6h4v6"/>', pop: '<path d="m12 3 2.700 5.800 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.8L12 3Z"/>', flea: '<path d="M7 3v11M17 3v11M7 6h10M7 10h10M5 14h14v3H5ZM6.500 17v4M17.500 17v4"/>', geek: '<path d="M7 8h10a5 5 0 0 1 5 5v1a3.500 3.500 0 0 1-6.300 2H8.300A3.500 3.500 0 0 1 2 14v-1a5 5 0 0 1 5-5ZM8 10.500v4M6 12.500h4M15.500 11.500v.01M18 13.500v.01"/>', mall: '<path d="M4 9h16l-1.500-5h-13L4 9ZM5 9v11h14V9M9 20v-6h6v6"/>',
   heart: '<path d="M12 20S4 15 4 9a4.200 4.200 0 0 1 8-2 4.200 4.200 0 0 1 8 2c0 6-8 11-8 11Z"/>', pin: '<path d="M12 21s7-6.500 7-12A7 7 0 0 0 5 9c0 5.500 7 12 7 12Z"/><circle cx="12" cy="9" r="2.500"/>',
   carte: '<path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2V6ZM9 4v14M15 6v14"/>', lieux: '<path d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z"/>', itineraires: '<circle cx="6" cy="18" r="2.500"/><circle cx="18" cy="6" r="2.500"/><path d="M8.500 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.500"/>',
   agenda: '<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>',
@@ -22,7 +22,7 @@ const I = {
 const ic = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[k] || I[k.split('/')[0]]}</svg>`;
 /* « shop » regroupe des rayons ; chaque rayon est une categorie a part entiere dans la liste.
    « eat » et « cafe » restent d'un bloc dans la vue d'ensemble et se decoupent (p.r) quand on les choisit. */
-const SHOP = ['mode', 'vintage', 'jewel', 'records', 'books', 'home', 'pop', 'geek', 'mall'], CATS = ['eat', 'cafe', 'night', 'shop', 'culture', 'walk', 'fun'], SUBS = { shop: SHOP, eat: ['wa', 'noodle', 'asia', 'euro', 'burger', 'falafel', 'green', 'bistro'].map(k => 'eat/' + k), cafe: ['coffee', 'sweet', 'bread', 'brunch', 'garden', 'art', 'local'].map(k => 'cafe/' + k) },
+const SHOP = ['mode', 'vintage', 'flea', 'jewel', 'records', 'books', 'home', 'pop', 'geek', 'mall'], CATS = ['eat', 'cafe', 'night', 'shop', 'culture', 'walk', 'fun'], SUBS = { shop: SHOP, eat: ['wa', 'noodle', 'asia', 'euro', 'burger', 'falafel', 'green', 'bistro'].map(k => 'eat/' + k), cafe: ['coffee', 'sweet', 'bread', 'brunch', 'garden', 'art', 'local'].map(k => 'cafe/' + k) },
   topCat = c => CATS.find(k => k === c || SUBS[k]?.includes(c)) || '', FIRST = 6, STEP = 18, NAV = ['lieux', 'carte', 'itineraires', 'agenda', 'carnet', 'pratique'], VIEWS = [...NAV, 'favoris', 'gacha', 'defis'];
 
 /* ---------- dechiffrement ---------- */
@@ -40,7 +40,7 @@ async function renew() {
     const h = await (await fetch('meta.json', { cache: 'no-cache' })).json(); head ??= h;
     if (!h.i || (h.i === PAGE && h.v === head.v) || Date.now() - (sessionStorage.getItem('g-renew') || 0) < 6e4) return false;
     if (!(await (await fetch(location.pathname + location.search, { cache: 'reload' })).text()).includes('app.js?v=' + h.i) || midst()) return false;
-    sessionStorage.setItem('g-renew', Date.now()); if (G) sessionStorage.setItem('g-back', JSON.stringify({ cat: S.cat, marks: [...S.marks], more: S.more, y: scrollY }));
+    sessionStorage.setItem('g-renew', Date.now()); if (G) sessionStorage.setItem('g-back', JSON.stringify({ cat: S.cat, theme: S.theme, marks: [...S.marks], more: S.more, y: scrollY }));
     location.reload(); return true;
   } catch { return false; }
 }
@@ -89,7 +89,7 @@ const round = n => { const [, w, h, r] = G.art[n], d = 2 * r / 88; return `<i cl
 const hang = root => root.querySelectorAll('image[data-a]').forEach(async i => { const [f] = G.art[i.dataset.a]; try { i.setAttribute('href', ready.get(f) || await photo(f)); } catch {} });
 
 /* ---------- etat ---------- */
-const S = { view: 'lieux', q: '', cat: '', marks: new Set(), trip: null, shared: null, zone: '', more: {}, area: store.get('g-area', '') };
+const S = { view: 'lieux', q: '', cat: '', marks: new Set(), trip: null, shared: null, zone: '', theme: '', more: {}, area: store.get('g-area', '') };
 let fav = new Set(store.get('g-fav', []));
 const t = k => T[lang][k], tx = (o, k = '') => o[k + lang];
 const nm = p => (lang === 'en' && p.nen) || p.n;
@@ -98,7 +98,7 @@ const begins = (s, w) => { for (let i = s.indexOf(w); i >= 0; i = s.indexOf(w, i
 const words = q => norm(q).split(/\s+/).map(w => w.length > 3 ? w.replace(/[sx]$/, '') : w); /* mots cherches, sans la marque du pluriel */
 const inArea = z => !S.area || Z[z]?.area === S.area;
 const inCat = p => !S.cat || p.c === S.cat || p.r === S.cat || (S.cat === 'shop' && SHOP.includes(p.c));
-const match = (p, anyZone) => (anyZone === true || !S.zone || p.z === S.zone) && inArea(p.z) && inCat(p) && (!S.quest || hits(quest(S.quest), p)) && [...S.marks].every(m => STATE[m] ? STATE[m](p) : p.o.includes(m)) &&
+const match = (p, anyZone) => (anyZone === true || !S.zone || p.z === S.zone) && inArea(p.z) && inCat(p) && (!S.theme || TH[S.theme].set.has(p.id)) && (!S.quest || hits(quest(S.quest), p)) && [...S.marks].every(m => STATE[m] ? STATE[m](p) : p.o.includes(m)) &&
   (!S.q || words(S.q).every(w => p.s.includes(w)));
 const gmaps = p => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((p.ja && !p.n.includes(p.ja) ? p.ja + ' ' : '') + p.n + ' ' + Z[p.z].name.split(/ & |,/)[0]);
 const km = (a, b) => { const r = Math.PI / 180, h = Math.sin((b[0] - a[0]) * r / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin((b[1] - a[1]) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
@@ -107,7 +107,7 @@ const dist = d => d < 1 ? Math.round(d * 20) * 50 + ' m' : d.toFixed(1).replace(
 /* ---------- morceaux ---------- */
 const heart = p => `<button class="fav" type="button" data-fav="${p.id}" aria-pressed="${fav.has(p.id)}" aria-label="${esc(t(fav.has(p.id) ? 'delfav' : 'addfav') + ' : ' + nm(p))}">${ic('heart')}</button>`;
 const tags = (p, full) => { const o = []; const add = (k, l, c = '') => p.o.includes(k) && o.push(`<span class="${c}">${esc(t(l))}</span>`);
-  add('top', 'tTop', 'top'); add('new', 'tNew', 'new'); add('book', 'tBook'); add('book?', 'tBook?'); if (full) { add('ok', 'tOk'); add('night', 'tNight'); } add('weather', 'tWeather'); add('vege', 'vege'); add('gf', 'gf'); add('lgbt', 'lgbt'); return o.length ? `<div class="tags">${o.join('')}</div>` : ''; };
+  add('top', 'tTop', 'top'); add('new', 'tNew', 'new'); add('book', 'tBook'); add('book?', 'tBook?'); if (full) { add('ok', 'tOk'); add('night', 'tNight'); add('free', 'free'); } add('weather', 'tWeather'); add('vege', 'vege'); add('gf', 'gf'); add('lgbt', 'lgbt'); return o.length ? `<div class="tags">${o.join('')}</div>` : ''; };
 /* noir ou blanc, selon ce qui se lit le mieux sur la couleur de la ligne */
 const onc = h => { const [r, g, b] = [1, 3, 5].map(i => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b > .18 ? '#111' : '#fff'; };
 const line = p => `style="--line:${Z[p.z].color};--on:${onc(Z[p.z].color)}"`;
@@ -147,12 +147,13 @@ function showMore(b, c) {
 }
 /* rangees des quartiers, des categories et des rayons : elargit un peu les cartes pour que celle du bord soit coupee, ce qui invite a faire defiler */
 function peek(r) {
+  if (!r) return;
   const W = r.clientWidth, was = parseFloat(r.style.getPropertyValue('--ex')) || 0; r.style.removeProperty('--ex'); if (r.scrollWidth <= W) return;
-  const c = getComputedStyle(r), ws = [...r.querySelectorAll('a,button')].map(a => a.getBoundingClientRect()).sort((a, b) => a.left - b.left).map(a => a.width), part = e => { let x = parseFloat(c.paddingLeft); for (const w of ws) { if (x + w + 2 * e > W) return (W - x) / (w + 2 * e); x += w + 2 * e + parseFloat(c.columnGap); } return 1; };
+  const c = getComputedStyle(r), ws = [...r.querySelectorAll('a,button,select')].map(a => a.getBoundingClientRect()).sort((a, b) => a.left - b.left).map(a => a.width), part = e => { let x = parseFloat(c.paddingLeft); for (const w of ws) { if (x + w + 2 * e > W) return (W - x) / (w + 2 * e); x += w + 2 * e + parseFloat(c.columnGap); } return 1; };
   if (was && part(was) > .32 && part(was) < .68) { r.style.setProperty('--ex', was + 'px'); return; } /* deja bon : un bouton choisi, donc plus gras, ne fait pas bouger la rangee */
   for (let e = 0; e <= 24; e += .5) { const v = part(e); if (v > .35 && v < .65) { r.style.setProperty('--ex', e + 'px'); return; } }
 }
-const peeks = () => ['#rail', '#chips', '#subs'].forEach(x => peek($(x))); addEventListener('resize', peeks); document.fonts?.ready.then(peeks);
+const peeks = () => ['#rail', '#chips', '#subs', '#list .refine:not(.line) .needs'].forEach(x => peek($(x))); addEventListener('resize', peeks); document.fonts?.ready.then(peeks);
 /* bandeau : la photo du quartier choisi, sinon celle de l'accueil ; l'ancienne reste dessous le temps du fondu */
 async function hero() {
   const h = Z[S.zone]?.h || { f: G.hero }, box = $('#hero'); if (box.dataset.f === h.f) return; box.dataset.f = h.f;
@@ -174,14 +175,16 @@ function lieux() {
   const w = norm(S.q), near2 = w.length > (/[a-z]/.test(w) ? 2 : 0) ? G.zones.filter(z => z.id !== S.zone && norm(z.name + ' ' + z.ja).split(/[\s&,・]+/).some(x => x.startsWith(w))) : [];
   if (S.q) { const ws = words(S.q), v = ws.join(' '), rk = p => { const n = norm([p.n, p.nen, p.ja].filter(Boolean).join(' ')); return n.startsWith(v) ? 0 : begins(n, v) ? 1 : n.includes(v) ? 2 : ws.every(x => begins(p.s, x)) ? 3 : 4; }, r = new Map(ps.map(p => [p, rk(p)]));
     LIST = ps.length ? { found: [...ps].sort((a, b) => r.get(a) - r.get(b)) } : {}; S.more.found ??= STEP; }
-  const busy = S.q || S.cat || S.area || S.quest || [...S.marks].some(m => !STATE[m]), sum = busy && ps.length ? `<p class="sum"><b role="status">${esc(plur(S.q ? 'foundQ' : 'foundN', ps.length, { q: S.q }))}</b><button class="txt" type="button" data-reset="keep">${t('reset')}</button></p>` : '', jumpTo = near2.length ? `<div class="acts tozone">${near2.map(z => `<button class="btn" type="button" data-tozone="${z.id}" style="--line:${z.color}"><i></i>${esc(z.name)} →</button>`).join('')}</div>` : '';
+  const busy = S.q || S.cat || S.area || S.quest || S.theme || [...S.marks].some(m => !STATE[m]), sum = busy && ps.length ? `<p class="sum"><b role="status">${esc(plur(S.q ? 'foundQ' : 'foundN', ps.length, { q: S.q }))}</b><button class="txt" type="button" data-reset="keep">${t('reset')}</button></p>` : '', jumpTo = near2.length ? `<div class="acts tozone">${near2.map(z => `<button class="btn" type="button" data-tozone="${z.id}" style="--line:${z.color}"><i></i>${esc(z.name)} →</button>`).join('')}</div>` : '';
   const i = zs.findIndex(z => z.id === S.zone), z = Z[S.zone], a = zs[i - 1], b = i < 0 ? null : zs[i + 1], short = x => esc(x.name.split(/ & |,/)[0]);
   const pz = zs.findIndex(x => x.id === S.pz), from = S.pz === S.zone ? '50%' : pz > i ? '96%' : '4%'; S.pz = S.zone; /* le train arrive du cote du quartier precedent */
   const sign = z ? `<section class="zone" id="z-${z.id}" style="--line:${z.color};--from:${from}"><div class="zone-head"><div class="sign"><p class="sign-ja" lang="ja">${esc(z.ja)}</p><h2>${esc(z.name)}</h2><div class="sign-band"><i></i></div><div class="sign-nav">${a ? `<a href="#z-${a.id}">← ${short(a)}</a>` : '<span></span>'}${b ? `<a href="#z-${b.id}">${short(b)} →</a>` : '<span></span>'}</div></div><p class="zone-info">${esc(tx(z))}<small>${esc(tx(z, 'a'))}</small><a class="btn" href="#lieux">${t('allZones')}</a></p></div></section>` : '';
   const ids = S.q && [lang, S.zone, ...S.marks, ...(LIST.found || []).map(p => p.id)].join(), same = S.typed && ids === S.ids && $('.sum'); S.ids = ids; $('#list').classList.toggle('typed', !!S.typed);
   if (same) { $('.tozone')?.remove(); $('.sum').outerHTML = sum + jumpTo; $('#list .refine').outerHTML = refine(); S.more.found = Math.max(STEP, document.querySelectorAll('#list .card,#list .row').length); return; }
-  $('#list').innerHTML = sign + refine() + sum + jumpTo + (Object.keys(LIST).length ? Object.entries(LIST).map(([c, l]) => `<section class="theme" id="c-${c}">${c === 'found' ? '' : `<h2>${ic(c)}${esc(t(c))}<small>${l.length}</small></h2>`}<div class="body">${group(l.slice(0, S.more[c] || FIRST))}</div>${moreBtn(c)}</section>`).join('')
+  const nx = $('#list .needs')?.scrollLeft, lx = $('#list .refine.line')?.scrollLeft; /* la rangee garde sa place quand on coche */
+  $('#list').innerHTML = sign + refine() + themeHead() + sum + jumpTo + (Object.keys(LIST).length ? Object.entries(LIST).map(([c, l]) => `<section class="theme" id="c-${c}">${c === 'found' ? '' : `<h2>${ic(c)}${esc(t(c))}<small>${l.length}</small></h2>`}<div class="body">${group(l.slice(0, S.more[c] || FIRST))}</div>${moreBtn(c)}</section>`).join('')
     : `<div class="empty"><p>${t('none')}</p><button class="btn" type="button" data-reset>${t('reset')}</button></div>`) + ideaLink();
+  peek($('#list .refine:not(.line) .needs')); if (nx) $('#list .needs').scrollLeft = nx; if (lx && $('#list .refine.line')) $('#list .refine.line').scrollLeft = lx;
   watch($('#list'));
 }
 const dirs = (a, b, mode) => `https://www.google.com/maps/dir/?api=1&origin=${a.p}&destination=${b.p}&travelmode=${mode}`;
@@ -226,9 +229,11 @@ function tripCard(r, kind) {
     : `<button class="btn main" type="button" data-my="${ed ? 'done' : 'edit'}" data-t="${r.id}">${ed ? t('tripDone') : ic('edit') + t('tripEdit')}</button>${see}${s.length ? `<button class="btn" type="button" data-my="share" data-t="${r.id}">${ic('copy')}${t('share')}</button>` : ''}${all}<button class="btn" type="button" data-my="ask" data-t="${r.id}">${t('tripErase')}</button>`;
   return `<article class="trip${ed ? ' ed' : ''}" id="t-${r.id}" ${s[0] ? line(s[0]) : ''}>${ed ? `<label class="tn">${t('tripName')}<input type="text" maxlength="60" autocomplete="off" data-name="${r.id}" value="${name}"></label>` : `<h4>${name}</h4>`}<p>${info}</p>${s.length ? `<ol>${s.map(step).join('')}</ol>` : ''}${kind !== 'sug' && s.length > GMAX ? `<p class="max">${t('tripMax')}</p>` : ''}<div class="acts">${acts}</div></article>`;
 }
+/* les themes : un filtre sur tout le guide, et un itineraire pour chacun */
+const themeCards = () => Object.keys(TH).length ? `<h3 class="part">${t('themes')}</h3><p class="th-how">${t('thHow')}</p><div class="themes">${Object.values(TH).map(x => `<button type="button" data-thgo="${x.id}" style="--line:${x.color}"><b lang="ja">${esc(x.ja)}</b><strong>${esc(tx(x))}</strong><span>${esc(tx(x, 'n'))}</span><small>${esc(fill('thPlaces', { n: x.set.size }))}</small></button>`).join('')}</div>` : '';
 function trips() {
   const part = (k, l, kind) => l.length ? `<h3 class="part">${t(k)}</h3><div class="trips">${l.map(r => tripCard(r, kind)).join('')}</div>` : '';
-  $('#v-itineraires').innerHTML = `<h2>${t('itineraires')}</h2><p>${t('tripHow')} ${t('tripIntro')}</p>` + part('tripGot', S.got ? [S.got] : [], 'got') + part('myTrips', mine, 'mine') + part('sugTrips', G.trips, 'sug');
+  $('#v-itineraires').innerHTML = `<h2>${t('itineraires')}</h2><p>${t('tripHow')} ${t('tripIntro')}</p>` + part('tripGot', S.got ? [S.got] : [], 'got') + part('myTrips', mine, 'mine') + themeCards() + part('thTrips', G.trips.filter(r => r.th), 'sug') + part('sugTrips', G.trips.filter(r => !r.th), 'sug');
 }
 /* choix de l'itineraire depuis la fiche d'un lieu */
 const pickBox = p => mine.map(r => { const i = stopsOf(r).indexOf(p); return `<button class="btn" type="button" data-my="into" data-t="${r.id}" data-p="${p.id}" ${i < 0 ? '' : 'disabled'}>${i < 0 ? ic('plus') : '✓ '}${esc(tname(r))}${i < 0 ? '' : ` : ${esc(fill('tripStep', { i: i + 1 }))}`}</button>`; }).join('') + `<button class="btn" type="button" data-my="fresh" data-p="${p.id}">${ic('plus')}${t('tripNew')}</button>` + (mine.some(r => r.stops.includes(p.id)) ? `<a class="btn main" href="#itineraires">${t('tripSee')}</a>` : '');
@@ -310,17 +315,23 @@ const seg = v => `<div class="seg">${[['carnet', t('stamps')], ['favoris', t('fa
 const plur = (k, n, o) => fill(n === 1 || (!n && lang === 'fr') ? k + '1' : k, { n, ...o });
 /* filtres d'appoint, en tete de liste et au-dessus de la carte. La forme dit la regle : bloc soude = un seul choix, cases a cocher = tout a la fois ;
    le nombre annonce le resultat avant de toucher, et un choix sans aucun lieu ne se touche pas */
-const PICKS = { state: ['todo', 'seen'], level: ['top', 'ok', 'new'] }, NEEDS = ['vege', 'gf', 'lgbt'];
+const PICKS = { state: ['todo', 'seen'], level: ['top', 'ok', 'new'] }, NEEDS = ['rain', 'late', 'free', 'vege', 'gf', 'lgbt'];
+let TH = {}; /* themes (D-38) : id -> theme, avec l'ensemble de ses lieux */
 const marksBut = (out, ...add) => new Set([...[...S.marks].filter(m => !out.includes(m)), ...add]);
 const countWith = marks => { const was = S.marks; S.marks = marks; const n = P.filter(p => match(p)).length; S.marks = was; return n; };
+const themeSel = () => { const was = S.theme, n = k => { S.theme = k; const x = P.filter(p => match(p)).length; S.theme = was; return x; };
+  return Object.keys(TH).length ? `<select class="${was ? 'on' : ''}" data-theme aria-label="${esc(t('themes'))}"><option value="">${esc(t('thAll'))}</option>${Object.values(TH).map(x => { const c = n(x.id); return `<option value="${x.id}" ${was === x.id ? 'selected' : ''} ${c || was === x.id ? '' : 'disabled'}>${esc(tx(x))} (${c})</option>`; }).join('')}</select>` : ''; };
+const themeTrip = k => G.trips.find(r => r.th === k);
+/* en tete de liste, quand un theme est choisi */
+const themeHead = () => { const x = TH[S.theme]; return x ? `<div class="th-head" style="--line:${x.color}"><b lang="ja">${esc(x.ja)}</b><div><h2>${esc(tx(x))}</h2><p>${esc(tx(x, 'n'))}</p>${themeTrip(x.id) ? `<button class="btn" type="button" data-thtrip="${x.id}">${ic('itineraires')}${t('thSee')}</button>` : ''}</div></div>` : ''; };
 function refine() {
   const pick = (k, label) => `<div class="pick" role="group" aria-label="${esc(t(label))}">${['', ...PICKS[k]].map(m => { const on = m ? S.marks.has(m) : !PICKS[k].some(x => S.marks.has(x)), n = countWith(marksBut(PICKS[k], ...(m ? [m] : []))); return `<button type="button" data-${k}="${m}" aria-pressed="${on}" ${n || on || !m ? '' : 'disabled'}>${t(m ? short(m) : 'stAll')}<small>${n}</small></button>`; }).join('')}</div>`;
   const short = m => ({ ok: 'okS', new: 'tNew', vege: 'vegeS', gf: 'gfS' }[m] || m);
-  return `<div class="refine${S.q || S.view === 'carte' ? ' line' : ''}">${S.quest ? `<button class="quest" type="button" data-noquest aria-label="${esc(t('dfOff') + ' : ' + tx(quest(S.quest)))}">${esc(tx(quest(S.quest)))}${ic('x')}</button>` : ''}${begun() ? pick('state', 'visits') : ''}${pick('level', 'level')}<div class="needs" role="group" aria-label="${esc(t('needs'))}">${NEEDS.map(m => { const on = S.marks.has(m), n = countWith(marksBut([], m)); return `<button type="button" role="checkbox" data-mark="${m}" aria-checked="${on}" ${n || on ? '' : 'disabled'}><i></i><span>${t(short(m))}<small>${n}</small></span></button>`; }).join('')}</div></div>`;
+  return `<div class="refine${S.q || S.view === 'carte' ? ' line' : ''}">${S.quest ? `<button class="quest" type="button" data-noquest aria-label="${esc(t('dfOff') + ' : ' + tx(quest(S.quest)))}">${esc(tx(quest(S.quest)))}${ic('x')}</button>` : ''}${begun() ? pick('state', 'visits') : ''}${pick('level', 'level')}<div class="needs" role="group" aria-label="${esc(t('needs'))}">${themeSel()}${NEEDS.map(m => { const on = S.marks.has(m), n = countWith(marksBut([], m)); return `<button type="button" role="checkbox" data-mark="${m}" aria-checked="${on}" ${n || on ? '' : 'disabled'}><i></i><span>${t(short(m))}<small>${n}</small></span></button>`; }).join('')}</div></div>`;
 }
 /* du carnet vers la liste, sur les seuls lieux non visites, au besoin ceux d'un defi */
 let toList = false;
-function goTodo(q = '') { S.quest = q; S.trip = null; S.area = S.zone = S.cat = S.q = ''; store.set('g-area', ''); $('#q').value = ''; S.marks = new Set(begun() ? ['todo'] : []); S.more = {}; toList = true; go('lieux'); }
+function goTodo(q = '') { S.quest = q; S.trip = null; S.area = S.zone = S.cat = S.q = S.theme = ''; store.set('g-area', ''); $('#q').value = ''; S.marks = new Set(begun() ? ['todo'] : []); S.more = {}; toList = true; go('lieux'); }
 
 /* niveau (nombre de badges) et rang, annonces par Tama */
 const lvl = () => Object.values(levels()).reduce((a, b) => a + b, 0);
@@ -677,7 +688,7 @@ async function drawMap(fit) {
   const r = S.trip && tripOf(S.trip);
   $('#trip-bar').hidden = !r; if (r) $('#trip-bar').innerHTML = `<b>${esc(tname(r))}</b><button class="btn" type="button" data-endtrip>${t('all')}</button>`;
   $('#map-msg').textContent = f.ps.length ? '' : t('none');
-  if (fit && f.ps.length) { const b = new maplibregl.LngLatBounds(), all = !r && !S.area && !S.zone && !S.cat && !S.q && !S.quest && !S.marks.size;
+  if (fit && f.ps.length) { const b = new maplibregl.LngLatBounds(), all = !r && !S.area && !S.zone && !S.cat && !S.q && !S.quest && !S.theme && !S.marks.size;
     const l = all ? f.ps.filter(p => Z[p.z].area === 'a') : f.ps, mid = i => l.map(p => p.p[i]).sort((x, y) => x - y)[l.length >> 1], la = mid(0), lo = mid(1);
     l.filter(p => !all || (Math.abs(p.p[0] - la) < .15 && Math.abs(p.p[1] - lo) < .2)).forEach(p => b.extend([p.p[1], p.p[0]])); /* vue d'ensemble : un lieu isole au loin ne decale pas le cadre */ map.fitBounds(b, { padding: { top: 80, bottom: 50, left: 50, right: 50 }, maxZoom: 15, animate: false }); }
 }
@@ -731,6 +742,8 @@ document.addEventListener('click', e => {
   if (d.my) my(d);
   else if ('state' in d || 'level' in d) { const k = 'state' in d ? 'state' : 'level'; S.marks = marksBut(PICKS[k], ...(d[k] ? [d[k]] : [])); refresh(); $(`[data-${k}="${d[k]}"]`)?.focus({ preventScroll: true }); }
   else if ('gotodo' in d) goTodo();
+  else if (d.thgo) { S.trip = null; S.area = S.zone = S.cat = S.q = S.quest = ''; store.set('g-area', ''); $('#q').value = ''; S.marks.clear(); S.more = {}; S.theme = d.thgo; toList = true; go('lieux'); }
+  else if (d.thtrip) { go('itineraires'); setTimeout(() => document.getElementById('t-' + themeTrip(d.thtrip).id)?.scrollIntoView({ behavior: 'instant' }), 60); }
   else if ('noquest' in d) { S.quest = ''; refresh(); }
   else if (d.quest) goTodo(d.quest);
   else if (d.stop) stop(d.stop);
@@ -754,20 +767,20 @@ document.addEventListener('click', e => {
   else if (d.fly) openFlyer(EV.events[+d.fly]);
   else if (d.range) { const [x, y] = ranges()[d.range]; const same = evs.a === x && evs.b === y; evs.a = same ? '' : x; evs.b = same ? '' : y; store.set('g-dates', { a: evs.a, b: evs.b }); const k = scrollY; agenda(); jump(k); }
   else if (d.go) document.getElementById(d.go)?.scrollIntoView();
-  else if (d.tozone) { S.q = $('#q').value = ''; S.marks.clear(); S.cat = S.quest = ''; go('z-' + d.tozone); chrome(); }
-  else if ('reset' in d) { S.area = ''; if (d.reset !== 'keep') S.zone = ''; if (S.view === 'lieux' && !S.zone) history.replaceState(null, '', '#lieux'); store.set('g-area', ''); S.cat = S.q = S.quest = ''; S.marks.clear(); $('#q').value = ''; refresh(); }
+  else if (d.tozone) { S.q = $('#q').value = ''; S.marks.clear(); S.cat = S.quest = S.theme = ''; go('z-' + d.tozone); chrome(); }
+  else if ('reset' in d) { S.area = ''; if (d.reset !== 'keep') S.zone = ''; if (S.view === 'lieux' && !S.zone) history.replaceState(null, '', '#lieux'); store.set('g-area', ''); S.cat = S.q = S.quest = S.theme = ''; S.marks.clear(); $('#q').value = ''; refresh(); }
   else if (d.fav) { fav.has(d.fav) ? fav.delete(d.fav) : fav.add(d.fav); store.set('g-fav', [...fav]); const on = fav.has(d.fav);
     document.querySelectorAll(`[data-fav="${d.fav}"]`).forEach(x => { x.setAttribute('aria-pressed', on); const s = x.querySelector('span'); if (s) s.textContent = t(on ? 'delfav' : 'addfav'); else x.setAttribute('aria-label', t(on ? 'delfav' : 'addfav') + ' : ' + nm(Z.by[d.fav])); });
     chrome(); if (S.view === 'favoris' && !S.shared) favs(); if (on) { toast(t('favOk')); if (b.matches('.fav')) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } } }
   else if ('close' in d) closePlace();
   else if (d.copy) copy(d.copy);
-  else if (d.onmap) { S.trip = null; S.area = S.zone = ''; S.cat = S.q = S.quest = ''; S.marks.clear(); $('#q').value = ''; focusPlace = d.onmap; go('carte'); }
+  else if (d.onmap) { S.trip = null; S.area = S.zone = ''; S.cat = S.q = S.quest = S.theme = ''; S.marks.clear(); $('#q').value = ''; focusPlace = d.onmap; go('carte'); }
   else if (d.trip) { S.trip = d.trip; go('carte'); }
   else if ('endtrip' in d) { S.trip = null; drawMap(true); }
   else if ('sharefav' in d) copy(location.href.split('#')[0] + '#fav=' + [...fav].join(','));
   else if ('addshared' in d) { S.shared.forEach(i => Z.by[i] && fav.add(i)); store.set('g-fav', [...fav]); S.shared = null; toast(t('sharedDone')); go('favoris'); }
 });
-document.addEventListener('change', e => { if (!('area' in e.target.dataset)) return; const v = e.target.value; S.left = ''; S.zone = v.startsWith('z:') ? v.slice(2) : ''; S.area = S.zone ? '' : v; store.set('g-area', S.area);
+document.addEventListener('change', e => { if ('theme' in e.target.dataset) { S.theme = e.target.value; refresh(); if (!finger()) /* sur iPhone, remettre le curseur rouvrirait le menu */ $((S.view === 'carte' ? '#refine' : '#list') + ' [data-theme]')?.focus({ preventScroll: true }); return; } if (!('area' in e.target.dataset)) return; const v = e.target.value; S.left = ''; S.zone = v.startsWith('z:') ? v.slice(2) : ''; S.area = S.zone ? '' : v; store.set('g-area', S.area);
   if (S.view === 'agenda') return agenda(); if (S.view === 'lieux') history.replaceState(null, '', '#' + (S.zone ? 'z-' + S.zone : 'lieux')); refresh(); });
 $('#nav').addEventListener('click', e => { if (!e.target.closest('a[href="#carte"]')) return; S.trip = null; if (S.view !== 'carte' && S.zone) { S.left = S.zone; S.zone = ''; } }); /* la carte s'ouvre sur tous les quartiers ; l'onglet des lieux ramene a celui qu'on a quitte */
 $('#v-agenda').addEventListener('change', e => { if (!/^d-[ab]$/.test(e.target.id)) return; evs[e.target.id.slice(2)] = e.target.value; if (evs.a && evs.b && evs.b < evs.a) { if (e.target.id === 'd-a') evs.b = evs.a; else evs.a = evs.b; } store.set('g-dates', { a: evs.a, b: evs.b }); agenda(); });
@@ -1009,14 +1022,15 @@ async function startCpt() {
 function start() {
   T = G.ui;
   Z = Object.fromEntries(G.zones.map(z => [z.id, z])); P = G.places; Z.by = Object.fromEntries(P.map(p => [p.id, p]));
-  P.forEach(p => { const z = Z[p.z]; p.s = norm([p.n, p.nen, p.ja, p.fr, p.en, p.sfr, p.sen, z.name, z.ja, T.fr[p.c], T.en[p.c], T.fr[p.r], T.en[p.r], SHOP.includes(p.c) && T.fr.shop, ...[p.c, ...p.o].map(k => T.kw[k])].filter(Boolean).join(' ')); });
+  TH = Object.fromEntries((G.themes || []).map(x => [x.id, { ...x, set: new Set(x.ids) }])); const inTh = {}; Object.values(TH).forEach(x => x.ids.forEach(i => (inTh[i] ??= []).push(x.fr, x.en, x.kw)));
+  P.forEach(p => { const z = Z[p.z]; p.s = norm([...(inTh[p.id] || []), p.n, p.nen, p.ja, p.fr, p.en, p.sfr, p.sen, z.name, z.ja, T.fr[p.c], T.en[p.c], T.fr[p.r], T.en[p.r], SHOP.includes(p.c) && T.fr.shop, ...[p.c, ...p.o].map(k => T.kw[k])].filter(Boolean).join(' ')); });
   /* ordre dans une categorie : avec photo et incontournables d'abord, puis un lieu de chaque quartier a tour de role */
   const turn = {}, zi = Object.fromEntries(G.zones.map((z, i) => [z.id, i]));
   P.forEach(p => { const n = p.o.includes('new'), r = has1(p) ? (p.o.includes('top') ? 0 : n ? 2 : 1) : n ? 4 : 3, k = [p.c, r, p.z].join(); turn[k] = (turn[k] ?? -1) + 1; p.k = r * 1e6 + turn[k] * 100 + zi[p.z]; });
   mine.forEach(r => { r.stops = r.stops.filter(i => Z.by[i]?.p); }); /* un lieu a pu quitter le guide */
   document.body.classList.remove('locked', 'opening'); $('#app').hidden = false;
   let b = null; try { b = JSON.parse(sessionStorage.getItem('g-back')); sessionStorage.removeItem('g-back'); } catch {} /* page rechargee par renew() : memes filtres, meme endroit */
-  if (b) { S.cat = b.cat; S.marks = new Set(b.marks); }
+  if (b) { S.cat = b.cat; S.theme = TH[b.theme] ? b.theme : ''; S.marks = new Set(b.marks); }
   route(); if (b) { S.more = b.more; if (S.view === 'lieux') lieux(); jump(b.y); }
   startCpt();
 }

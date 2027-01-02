@@ -328,7 +328,9 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
   #nav a:hover{background:none;color:var(--ink)}
   #nav a[aria-current]{background:none;color:var(--ink);font-weight:900}
   #nav a[aria-current] svg{color:var(--bg)}
-  #nav a .dot{top:1px;left:calc(50% + 7px);transform:none}
+  /* au coin du tampon, detouree pour ne pas se coller a lui */
+  #nav a .dot{position:absolute;top:2px;left:calc(50% + 7px);min-width:17px;height:17px;padding:0 4px 1px;font-size:11px;box-shadow:0 0 0 2px var(--bg)}
+  #nav a[aria-current] .dot{top:5px;left:calc(50% + 8px);box-shadow:none}
   @media(pointer:coarse){html:has(#q:focus) #nav{visibility:hidden}} /* clavier ouvert : la barre remonterait sur les resultats */
   #app{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
   #v-carte{height:calc(100svh - var(--bar) - 58px - var(--fh,129px) - env(safe-area-inset-bottom))}
@@ -500,14 +502,28 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
 .pick small,.needs small{display:block;font-size:13px;font-weight:500}
 .needs button{display:flex;flex:none;align-items:center;gap:9px;border:1px solid var(--rule);border-radius:4px;padding-left:11px;text-align:left}
 .needs button[aria-checked=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.needs select{flex:none;height:54px;max-width:240px;padding-inline:calc(12px + var(--ex,0px)) calc(38px + var(--ex,0px));background-color:transparent;font-weight:700;font-size:15px}
+.needs select.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .needs i{flex:none;width:20px;height:20px;border:2px solid var(--soft);border-radius:4px;position:relative;top:1px}
 .needs [aria-checked=true] i{background:var(--ink);border-color:var(--ink)}
 .needs [aria-checked=true] i::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--bg);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
 .refine :disabled{opacity:.45;cursor:default}
 .quest{display:flex;align-items:center;gap:6px;min-height:52px;padding:0 13px 3px;border:0;border-radius:4px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;white-space:nowrap}
 .quest svg{width:16px;height:16px;position:relative;top:1.5px}
-@media(max-width:700px){.refine:not(.line)>.pick,.refine:not(.line)>.needs{width:100%}.refine:not(.line) button:not(.quest){flex:1 0 auto;padding-inline:8px}}
+@media(max-width:700px){.refine:not(.line)>.pick,.refine:not(.line)>.needs{width:100%}.refine:not(.line) button:not(.quest){flex:1 0 auto;padding-inline:8px}
+  /* les cases tiennent sur une ligne qui defile, coupee au bord (peek) */
+  .refine:not(.line)>.needs{flex:none;width:calc(100% + 2*max(16px,5vw));margin-inline:calc(-1*max(16px,5vw));padding-inline:max(16px,5vw);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.refine:not(.line)>.needs button{flex:none;padding-inline:calc(10px + var(--ex,0px))}}
 @media(max-width:389px){.refine:not(.line) .pick button{padding-inline:5px}}@media(max-width:350px){.refine:not(.line) .pick button{font-size:13px;padding-inline:3px}}
+/* themes : cartes de l'onglet Itineraires, et rappel en tete de liste */
+.th-how{color:var(--soft);margin-top:8px}
+.themes{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));margin-top:18px}
+.themes button{display:grid;gap:3px;align-content:start;text-align:left;padding:14px 16px 16px;border:1px solid var(--rule);border-top:7px solid var(--line);border-radius:3px;background:var(--bg);color:var(--ink)}
+.themes b{font-weight:900;font-size:22px;line-height:1.2}.themes strong{font-size:17px;line-height:1.3}.themes span{color:var(--soft);font-size:15px;line-height:1.45}.themes small{font-size:14px;font-weight:700;margin-top:4px}
+.themes button:hover{background:var(--field)}
+@media(max-width:700px){.themes{gap:10px;grid-template-columns:1fr 1fr}.themes button{padding:10px 12px 12px}.themes span{font-size:14px}}
+.th-head{display:flex;gap:16px;margin-top:22px;padding:14px 0 14px 16px;border-left:7px solid var(--line)}
+.th-head>b{flex:none;font-weight:900;font-size:26px;line-height:1.2;white-space:nowrap}.th-head h2{font-size:20px;font-weight:900;line-height:1.25;margin:0}.th-head p{color:var(--soft);margin-top:2px}.th-head .btn{margin-top:10px}
+.th-head+.sum{margin-top:12px}.th-head+.theme{padding-top:26px}
 /* pendant une recherche et sur la carte : une seule ligne, qui defile, pour laisser la place aux resultats */
 .refine.line,.line .needs{flex-wrap:nowrap}.refine.line>*{flex:none}
 #list .refine.line,#refine{overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*max(16px,5vw));padding-inline:max(16px,5vw)}
@@ -622,8 +638,8 @@ dialog[open]::backdrop{animation:fade .25s}
 @keyframes sheet{from{transform:translateY(46px);opacity:0}}
 
 /* ---- defis et badges ---- */
-.dot{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;margin-left:6px;border-radius:10px;background:#d3121a;color:#fff;font-size:12px;font-style:normal;font-weight:700;line-height:1}
-#nav .dot{position:absolute;margin:0;transform:translate(13px,-7px);min-width:18px;height:18px;font-size:11px}
+.dot{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px 1px;margin-left:7px;border-radius:10px;background:#d3121a;color:#fff;font-size:12px;font-style:normal;font-weight:700;line-height:1}
+#nav .dot{order:1;margin:0} /* sur ordinateur : apres le mot, pas sur le dessin */
 #nav a{position:relative}
 .seg{overflow-x:auto;scrollbar-width:none}
 @media(max-width:480px){.seg{width:100%}.seg a{flex:1 1 auto;justify-content:center;padding:0 8px 3px;font-size:15px}}
