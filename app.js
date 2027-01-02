@@ -120,6 +120,8 @@ const row = p => `<article class="row${been[p.id] ? ' seen' : ''}" ${line(p)}><s
 const group = ps => { const a = ps.filter(has1), b = ps.filter(p => !has1(p)); return (a.length ? `<div class="cards">${a.map(card).join('')}</div>` : '') + (b.length ? `<div class="rows">${b.map(row).join('')}</div>` : ''); };
 
 /* ---------- vues ---------- */
+/* nombre de filtres actifs, ville ou quartier compris */
+const active = () => [S.zone || S.area, S.cat, S.q, S.quest, S.theme, ...S.marks].filter(Boolean).length;
 function chrome() {
   document.documentElement.lang = lang; document.title = t('title'); $('#brand').textContent = t('title');
   $('#nav').innerHTML = NAV.map(v => `<a href="#${v === 'lieux' && (S.zone || S.left) && S.view !== v ? 'z-' + (S.zone || S.left) : v}" ${(NAV.includes(S.view) ? S.view : 'carnet') === v ? 'aria-current="page"' : ''}>${ic(v)}${v === 'carnet' ? dot((S.view !== 'defis' ? unseen() : 0) + ac.recu.length) : ''}<span>${t(v)}</span></a>`).join('');
@@ -129,12 +131,12 @@ function chrome() {
   document.querySelectorAll('#lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   $('#q').placeholder = t(innerWidth < 700 ? 'searchS' : 'search'); $('#q').setAttribute('aria-label', t('search'));
   const chip = (k, on, a, i = '') => `<button type="button" ${a}="${k}" aria-pressed="${on}">${i}${t(k === 'new' ? 'tNew' : k)}</button>`;
-  const x = $('#chips').scrollLeft, sx = $('#subs').scrollLeft, on = topCat(S.cat), subs = SUBS[on];
+  const had = !!$('#chips .clear'), x = $('#chips').scrollLeft, sx = $('#subs').scrollLeft, on = topCat(S.cat), subs = SUBS[on];
   $('#subs').hidden = !subs; $('#subs').innerHTML = subs ? subs.map(r => chip(r, S.cat === r, 'data-cat', I[r] ? ic(r) : '')).join('') : ''; peek($('#subs')); $('#subs').scrollLeft = sx;
-  $('#chips').innerHTML = CATS.map(c => chip(c, c === on, 'data-cat', ic(c))).join('');
+  const n = active(); $('#chips').scrollLeft = 0; $('#chips').innerHTML = (n ? `<button class="clear" type="button" data-reset aria-label="${esc(t('reset') + ' (' + n + ')')}">${ic('x')}${t('clear')}<b>${n}</b></button>` : '') + CATS.map(c => chip(c, c === on, 'data-cat', ic(c))).join('');
   const rf = $('#refine'), rx = rf.scrollLeft; rf.hidden = S.view !== 'carte'; rf.innerHTML = rf.hidden ? '' : refine(); rf.scrollLeft = rx;
-  areaSel($('#area'), true);
-  peek($('#chips')); $('#chips').scrollLeft = x;
+  areaSel($('#area'), true); const where = S.zone || S.area, sel = $('#area'); sel.classList.toggle('on', !!where); $('#nowhere').hidden = !where; if (where) { $('#nowhere').innerHTML = ic('x'); $('#nowhere').setAttribute('aria-label', fill('whereOff', { n: sel.selectedOptions[0]?.text || '' })); }
+  peek($('#chips')); const c = $('#chips .clear'); $('#chips').scrollLeft = x && c && !had ? x + c.offsetWidth + 8 : x; /* la categorie qu'on vient de toucher ne glisse pas sous le doigt */
 }
 const areaSel = (s, zones) => { s.innerHTML = Object.entries(t('areas')).map(([k, l]) => `<option value="${k}" ${S.area === k && !(zones && S.zone) ? 'selected' : ''}>${esc(l)}</option>`).join('') + (zones ? `<optgroup label="${esc(t('zones'))}">${G.zones.map(z => `<option value="z:${z.id}" ${S.zone === z.id ? 'selected' : ''}>${esc(z.name)}</option>`).join('')}</optgroup>` : ''); s.setAttribute('aria-label', t('where')); };
 let LIST = {}; /* lieux de chaque categorie affichee, dans l'ordre */
@@ -175,7 +177,7 @@ function lieux() {
   const w = norm(S.q), near2 = w.length > (/[a-z]/.test(w) ? 2 : 0) ? G.zones.filter(z => z.id !== S.zone && norm(z.name + ' ' + z.ja).split(/[\s&,・]+/).some(x => x.startsWith(w))) : [];
   if (S.q) { const ws = words(S.q), v = ws.join(' '), rk = p => { const n = norm([p.n, p.nen, p.ja].filter(Boolean).join(' ')); return n.startsWith(v) ? 0 : begins(n, v) ? 1 : n.includes(v) ? 2 : ws.every(x => begins(p.s, x)) ? 3 : 4; }, r = new Map(ps.map(p => [p, rk(p)]));
     LIST = ps.length ? { found: [...ps].sort((a, b) => r.get(a) - r.get(b)) } : {}; S.more.found ??= STEP; }
-  const busy = S.q || S.cat || S.area || S.quest || S.theme || [...S.marks].some(m => !STATE[m]), sum = busy && ps.length ? `<p class="sum"><b role="status">${esc(plur(S.q ? 'foundQ' : 'foundN', ps.length, { q: S.q }))}</b><button class="txt" type="button" data-reset="keep">${t('reset')}</button></p>` : '', jumpTo = near2.length ? `<div class="acts tozone">${near2.map(z => `<button class="btn" type="button" data-tozone="${z.id}" style="--line:${z.color}"><i></i>${esc(z.name)} →</button>`).join('')}</div>` : '';
+  const busy = active(), sum = busy && ps.length ? `<p class="sum"><b role="status">${esc(plur(S.q ? 'foundQ' : 'foundN', ps.length, { q: S.q }))}</b></p>` : '', jumpTo = near2.length ? `<div class="acts tozone">${near2.map(z => `<button class="btn" type="button" data-tozone="${z.id}" style="--line:${z.color}"><i></i>${esc(z.name)} →</button>`).join('')}</div>` : '';
   const i = zs.findIndex(z => z.id === S.zone), z = Z[S.zone], a = zs[i - 1], b = i < 0 ? null : zs[i + 1], short = x => esc(x.name.split(/ & |,/)[0]);
   const pz = zs.findIndex(x => x.id === S.pz), from = S.pz === S.zone ? '50%' : pz > i ? '96%' : '4%'; S.pz = S.zone; /* le train arrive du cote du quartier precedent */
   const sign = z ? `<section class="zone" id="z-${z.id}" style="--line:${z.color};--from:${from}"><div class="zone-head"><div class="sign"><p class="sign-ja" lang="ja">${esc(z.ja)}</p><h2>${esc(z.name)}</h2><div class="sign-band"><i></i></div><div class="sign-nav">${a ? `<a href="#z-${a.id}">← ${short(a)}</a>` : '<span></span>'}${b ? `<a href="#z-${b.id}">${short(b)} →</a>` : '<span></span>'}</div></div><p class="zone-info">${esc(tx(z))}<small>${esc(tx(z, 'a'))}</small><a class="btn" href="#lieux">${t('allZones')}</a></p></div></section>` : '';
@@ -768,7 +770,8 @@ document.addEventListener('click', e => {
   else if (d.range) { const [x, y] = ranges()[d.range]; const same = evs.a === x && evs.b === y; evs.a = same ? '' : x; evs.b = same ? '' : y; store.set('g-dates', { a: evs.a, b: evs.b }); const k = scrollY; agenda(); jump(k); }
   else if (d.go) document.getElementById(d.go)?.scrollIntoView();
   else if (d.tozone) { S.q = $('#q').value = ''; S.marks.clear(); S.cat = S.quest = S.theme = ''; go('z-' + d.tozone); chrome(); }
-  else if ('reset' in d) { S.area = ''; if (d.reset !== 'keep') S.zone = ''; if (S.view === 'lieux' && !S.zone) history.replaceState(null, '', '#lieux'); store.set('g-area', ''); S.cat = S.q = S.quest = S.theme = ''; S.marks.clear(); $('#q').value = ''; refresh(); }
+  else if ('nowhere' in d) { S.area = S.zone = S.left = ''; store.set('g-area', ''); if (S.view === 'lieux') history.replaceState(null, '', '#lieux'); refresh(); if (!finger()) $('#area').focus({ preventScroll: true }); }
+  else if ('reset' in d) { S.area = S.zone = S.left = ''; if (S.view === 'lieux') history.replaceState(null, '', '#lieux'); store.set('g-area', ''); S.cat = S.q = S.quest = S.theme = ''; S.marks.clear(); $('#q').value = ''; $('#chips').scrollLeft = 0; refresh(); if (!finger()) $('#chips button').focus({ preventScroll: true }); }
   else if (d.fav) { fav.has(d.fav) ? fav.delete(d.fav) : fav.add(d.fav); store.set('g-fav', [...fav]); const on = fav.has(d.fav);
     document.querySelectorAll(`[data-fav="${d.fav}"]`).forEach(x => { x.setAttribute('aria-pressed', on); const s = x.querySelector('span'); if (s) s.textContent = t(on ? 'delfav' : 'addfav'); else x.setAttribute('aria-label', t(on ? 'delfav' : 'addfav') + ' : ' + nm(Z.by[d.fav])); });
     chrome(); if (S.view === 'favoris' && !S.shared) favs(); if (on) { toast(t('favOk')); if (b.matches('.fav')) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } } }

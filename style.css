@@ -88,8 +88,14 @@ svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-l
 #chips button{flex:none;height:44px;padding:0 calc(14px + var(--ex,0px)) 3px calc(11px + var(--ex,0px));border:1px solid var(--rule);border-radius:22px;background:var(--bg);font-weight:700;display:flex;align-items:center;gap:7px;white-space:nowrap}
 #chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #chips svg{width:19px;height:19px}
-#filters{grid-template-columns:minmax(0,1fr) auto}#chips{grid-column:1/-1}#area{max-width:42vw}
-@media(min-width:1000px){#filters{grid-template-columns:minmax(0,1fr) 190px}#area{max-width:none}}
+/* effacer tous les filtres : en tete de la rangee, et toujours a portee quand elle defile */
+#chips .clear{position:sticky;left:0;z-index:1;border-color:var(--ink);border-width:2px;padding-left:calc(9px + var(--ex,0px));padding-right:calc(9px + var(--ex,0px));box-shadow:-24px 0 0 6px var(--bg),0 0 0 6px var(--bg)}
+#chips .clear b{display:grid;place-items:center;min-width:21px;height:21px;padding:0 5px 1px;border-radius:11px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1;position:relative;top:1.5px}
+/* ville ou quartier choisi : bien visible, avec sa propre croix a la place de la fleche */
+#area.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700;padding-right:44px}
+#nowhere{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;color:var(--bg);display:grid;place-items:center}#nowhere[hidden]{display:none}#nowhere svg{width:20px;height:20px}
+#filters{grid-template-columns:minmax(0,1fr) auto}#chips{grid-column:1/-1}#where{position:relative;max-width:42vw}#area{width:100%}
+@media(min-width:1000px){#filters{grid-template-columns:minmax(0,1fr) 210px}#where{max-width:none}}
 /* tres large : tout sur une ligne */
 @media(min-width:1560px){#filters{grid-template-columns:260px 190px minmax(0,1fr)}#chips{grid-column:3}}
 
